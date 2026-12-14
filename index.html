@@ -3725,6 +3725,12 @@ document.getElementById('confirm-delete').onclick = function() {
         });
         localStorage.setItem('gym_history', JSON.stringify(history));
         closeModal();
+        // 刪除紀錄後自動上傳雲端備份（已登入雲端帳戶時）
+        if (isGymCloudAuthenticated()) {
+            syncGymCloudBackup(false).then(function(ok) {
+                if (!ok) showNotice('雲端上傳失敗', '刪除已存在本機，請確認網路後再手動上傳到雲端。', false);
+            });
+        }
     }
 };
 
