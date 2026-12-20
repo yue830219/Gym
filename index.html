@@ -343,24 +343,29 @@
         body.dark-mode .tour-btn-back { background: #3A3A3C; color: #fff; }
         body.tour-locked { overflow: hidden !important; height: 100vh !important; touch-action: none !important; }        
 
-        /* 系統載入畫面：延續 iOS 毛玻璃風格的低調訓練提示。 */
+        /* 系統載入畫面：正式 App 啟動畫面（品牌標誌＋標題＋主題色進度條，與設計系統一致）。 */
         #loading-screen {
+            --loading-primary: var(--primary, #007AFF);
+            --loading-accent: var(--accent, #5856D6);
             position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 10000;
             background: #F2F2F7;
             opacity: 1; visibility: visible; overflow: hidden; font-family: -apple-system, system-ui, sans-serif;
             transition: opacity 0.55s ease-out, visibility 0.55s; pointer-events: auto; touch-action: none;
         }
-        #loading-screen::before { content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; background: rgba(255,255,255,.45); filter: blur(42px); }
-        #loading-screen #loading-content { position: absolute; top: 50%; left: 50%; z-index: 1; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); }
-        #loading-screen #loading-logo-container { width: 108px; height: 108px; position: relative; display: grid; place-items: center; border-radius: 32px; background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 10px 26px rgba(0,0,0,.055); }
+        /* 頂部主題色柔光，靜態不重繪、不卡頓 */
+        #loading-screen::before { content: ""; position: absolute; top: -180px; left: 50%; width: 520px; height: 420px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, var(--loading-primary) 0%, transparent 100%); opacity: .16; }
+        #loading-screen #loading-content { position: absolute; top: 46%; left: 50%; z-index: 1; display: flex; flex-direction: column; align-items: center; width: min(320px, calc(100vw - 48px)); transform: translate(-50%, -50%); transition: opacity .45s ease-out, transform .45s ease-out; animation: loading-enter .6s cubic-bezier(.22,1,.36,1) both; }
+        #loading-screen.loading-done #loading-content { opacity: 0; transform: translate(-50%, -52%) scale(.98); }
+        @keyframes loading-enter { from { opacity: 0; transform: translate(-50%, -48%) scale(.97); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+        #loading-screen #loading-logo-container { width: 96px; height: 96px; position: relative; display: grid; place-items: center; border-radius: 28px; background: linear-gradient(145deg, var(--loading-primary), var(--loading-accent)); box-shadow: 0 18px 38px -10px var(--loading-primary), inset 0 1px 0 rgba(255,255,255,.35); }
         .loading-ring { display: none; }
-        .loading-core { width: 72px; height: 52px; display: grid; place-items: center; color: #1C1C1E; animation: loading-core-pulse 2.2s ease-in-out infinite; }
-        #loading-screen #loading-text-container { margin-top: 24px; text-align: center; }
-        #loading-screen #prep-text { font-size: 13px; color: #8E8E93; margin: 0; font-weight: 500; letter-spacing: .3px; text-transform: none; }
-        #loading-screen #app-text { font-size: 18px; color: #1C1C1E; margin: 7px 0 0; font-weight: 800; letter-spacing: .4px; }
-        .loading-progress { width: 104px; height: 3px; margin-top: 18px; overflow: hidden; border-radius: 999px; background: #D1D1D6; }
-        .loading-progress span { display: block; width: 42%; height: 100%; border-radius: inherit; background: #3A3A3C; animation: loading-progress 1.45s ease-in-out infinite; }
-        @keyframes loading-core-pulse { 50% { transform: scale(1.05); opacity: .8; } }
+        .loading-core { width: 64px; height: 48px; display: grid; place-items: center; color: #FFFFFF; }
+        #loading-screen #loading-text-container { margin-top: 28px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+        #loading-screen #app-text { font-size: 28px; line-height: 1.2; color: #1C1C1E; margin: 0; font-weight: 850; letter-spacing: .02em; }
+        #loading-screen #prep-text { font-size: 14px; color: #636366; margin: 8px 0 0; font-weight: 600; letter-spacing: .06em; }
+        .loading-progress { width: 160px; height: 4px; margin-top: 30px; overflow: hidden; border-radius: 999px; background: rgba(120,120,128,.22); }
+        .loading-progress span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--loading-primary), var(--loading-accent)); animation: loading-progress 1.45s ease-in-out infinite; }
+        #loading-screen #loading-footer { position: absolute; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); z-index: 1; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .14em; color: #8E8E93; text-transform: uppercase; }
         @keyframes loading-progress { 0% { transform: translateX(-115%); } 55%, 100% { transform: translateX(265%); } }
         @media (prefers-reduced-motion: reduce) { #loading-screen *, #loading-screen::before, #loading-screen::after { animation: none !important; } }
         body.loading-locked { overflow: hidden !important; height: 100vh !important; touch-action: none !important; }
@@ -571,16 +576,13 @@
         
 
 
-        /* 暗黑加載畫面 */
-        #loading-screen.dark-theme { background: #1C1C1E; }
-        #loading-screen.dark-theme::before { background: rgba(58,58,60,.65); }
-        #loading-screen.dark-theme #loading-logo-container { background: rgba(44,44,46,.8); border-color: rgba(255,255,255,.08); box-shadow: none; }
-        #loading-screen.dark-theme .loading-core { color: #FFFFFF; }
-        #loading-screen.dark-theme .loading-progress { background: #3A3A3C; }
-        #loading-screen.dark-theme .loading-progress span { background: #E5E5EA; }
-        #loading-screen.dark-theme #prep-text { color: #9ea8bc; }
-        #loading-screen.dark-theme #app-text { color: #ffffff; }
-        #loading-screen.dark-theme #home-indicator { background: #ffffff; opacity: 0.7; }
+        /* 暗黑啟動畫面 */
+        #loading-screen.dark-theme { background: #000000; }
+        #loading-screen.dark-theme::before { opacity: .22; }
+        #loading-screen.dark-theme .loading-progress { background: rgba(120,120,128,.32); }
+        #loading-screen.dark-theme #prep-text { color: #AEAEB2; }
+        #loading-screen.dark-theme #app-text { color: #FFFFFF; }
+        #loading-screen.dark-theme #loading-footer { color: #636366; }
         
         /* ==========================================================================
            10. 螢幕翻轉提示 (Orientation Lock)
@@ -860,8 +862,10 @@
         .card[data-type="chest"] > .btn-calendar-only,.card[data-type="shoulder"] > .btn-calendar-only,.card[data-type="arm"] > .btn-calendar-only,.card[data-type="abs"] > .btn-calendar-only,.card[data-type="leg-strength"] > .btn-calendar-only,.card[data-type="custom-training"] > .btn-calendar-only{padding-right:64px}
 
         /* ===== 卡片頂部留白收緊（2026-12-20 截圖修正） ===== */
-        /* 分頁列到卡片間距縮小 */
-        .tab-menu{margin-bottom:2px;padding-bottom:2px}
+        /* 分頁列到卡片間距：呼吸感但不留太多白（2026-12-20 截圖修正） */
+        .tab-menu{margin-bottom:10px;padding-bottom:2px}
+        /* 分頁列與卡片間細分隔線：置於間距中央上下均衡，左右與卡片對齊 */
+        .tab-divider{height:1px;background:var(--border);margin:0 0 10px;border-radius:999px}
         /* 卡片上 padding 統一收緊（原 20px），各頁一致 */
         .card{padding-top:12px}
         /* 訓練卡第一列貼近卡片頂部（原卡片 20 + 列 15 = 35px，改為 12 + 6 = 18px） */
@@ -1011,7 +1015,7 @@
                 <div class="loading-ring loading-ring-one"></div>
                 <div class="loading-ring loading-ring-two"></div>
                 <div class="loading-core" aria-hidden="true">
-                    <svg width="72" height="52" viewBox="0 0 72 64" fill="currentColor" aria-hidden="true">
+                    <svg width="64" height="48" viewBox="0 0 72 64" fill="currentColor" aria-hidden="true">
                         <rect x="3" y="20" width="10" height="24" rx="3"/>
                         <rect x="15" y="16" width="10" height="32" rx="3"/>
                         <rect x="28" y="28" width="16" height="8" rx="2"/>
@@ -1021,12 +1025,12 @@
                 </div>
             </div>
             <div id="loading-text-container">
-                <p id="prep-text">正在準備你的訓練</p>
                 <p id="app-text">健身助手 Pro</p>
+                <p id="prep-text">正在準備你的訓練</p>
                 <div class="loading-progress" aria-hidden="true"><span></span></div>
             </div>
         </div>
-        <div id="home-indicator"></div>
+        <div id="loading-footer">Be better than yesterday</div>
     </div>
 
     <div id="tour-mask"></div>
@@ -1126,6 +1130,7 @@
         <button class="tab-btn" data-card-index="6" style="background:var(--hiit)" onclick="switchTab(6)">⏱️ HIIT</button>
         <button class="tab-btn custom-training-tab" data-card-index="7" style="background:#7C6EE6" onclick="switchTab(7)">🏋️ <span id="custom-training-tab-label">自訂</span></button>
     </div>
+    <div class="tab-divider" aria-hidden="true"></div>
 
     <div class="card active" id="card-chest" data-type="chest">
         <div class="card-header">
@@ -2412,6 +2417,7 @@ window.onload = function() {
 function hideLoadingScreen() {
     const loadingScreen = document.getElementById('loading-screen');
     if (loadingScreen) {
+        loadingScreen.classList.add('loading-done');
         loadingScreen.style.opacity = '0';
         loadingScreen.style.visibility = 'hidden';
         // 載入完成後，解除 body 的鎖定，恢復正常點選與滑動捲動，並檢查是否為第一次開啟程式
@@ -4989,6 +4995,13 @@ document.body.classList.add('loading-locked');
 (function() {
     const screen = document.getElementById('loading-screen');
     if (screen) {
+        try {
+            const themeColors = { blue:['#007AFF','#5856D6'], purple:['#5856D6','#AF52DE'], green:['#248A3D','#30B0C7'], orange:['#E85D04','#FF3B30'] };
+            const savedSettings = JSON.parse(localStorage.getItem('gym_app_settings') || 'null');
+            const pair = themeColors[savedSettings && savedSettings.themeColor] || themeColors.blue;
+            screen.style.setProperty('--loading-primary', pair[0]);
+            screen.style.setProperty('--loading-accent', pair[1]);
+        } catch (e) { /* 主題色讀取失敗用預設藍 */ }
         const savedDark = localStorage.getItem('cfg_dark_enable');
         const isAuto = localStorage.getItem('cfg_dark_auto') === 'true';
         const isInitialAccountPrompt = localStorage.getItem('gym_cloud_login_completed') !== 'true' && localStorage.getItem('gym_cloud_login_dismissed') !== 'true';
