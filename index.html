@@ -51,7 +51,7 @@
             margin: 0; 
             padding: 15px;
             padding-top: calc(8px + env(safe-area-inset-top, 0px));
-            padding-bottom: 50px; 
+            padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); 
             transition: background 0.3s, color 0.3s;
         }
 
@@ -84,10 +84,9 @@
             overscroll-behavior: none;
         }
         body.main-screen-locked {
-            height: 100dvh !important;
-            overflow: hidden !important;
+            height: auto;
+            overflow: visible;
             box-sizing: border-box;
-            overscroll-behavior: none;
         }
         /* 側邊欄抽屜面板 */
         .sidebar { 
@@ -146,13 +145,13 @@
         #card-hiit > .card-header + .exercise-item { margin-top:0; }
         .card[data-type] { overflow:hidden; }
         .card[data-type].active { display:flex; flex-direction:column; }
-        .training-scroll-content { flex:0 0 auto; height:var(--training-four-row-height,220px); min-height:0; margin:0 -4px; padding:0 4px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+        .training-scroll-content { flex:0 0 auto; height:auto; min-height:0; margin:0 -4px; padding:0 4px; overflow:visible; }
         .training-scroll-content::-webkit-scrollbar { display:none; }
         .training-scroll-content > .exercise-list { margin-top:0; }
         #card-leg .training-scroll-content > .exercise-item:first-child,
         #card-hiit .training-scroll-content > .exercise-item:first-child { margin-top:0; }
         #card-leg .training-scroll-content > .exercise-item:not(:last-child) { padding-top:6px; padding-bottom:6px; }
-        #card-leg .training-scroll-content { overflow-y:hidden; touch-action:auto; }
+        #card-leg .training-scroll-content { overflow:visible; }
         #card-hiit .training-scroll-content { display:flex; flex-direction:column; }
         #card-hiit .training-scroll-content > .exercise-item:last-child { flex:1 0 auto; }
         .card[data-type] > .training-note-row { flex:0 0 auto; margin:8px 0 0 !important; }
@@ -266,16 +265,45 @@
         }
         .timer-header { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
         #timer-display { font-size: 3.5rem; font-weight: 800; margin: 5px 0; color: #1c1c1e; line-height: 1.2; text-align: left; transition: color 0.3s; }
-        #floating-timer { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 58px); right:16px; z-index:2400; display:none; align-items:center; gap:7px; min-width:78px; padding:9px 13px; border:1px solid rgba(255,255,255,.72); border-radius:999px; background:rgba(255,255,255,.9); color:#1c1c1e; box-shadow:0 8px 24px rgba(0,0,0,.16); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); font-size:1rem; font-weight:800; font-variant-numeric:tabular-nums; pointer-events:auto; cursor:pointer; }
-        #floating-timer:active { transform:scale(.96); }
+        #floating-timer { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 10px); left:50%; right:auto; transform:translateX(-50%); z-index:2400; display:none; align-items:center; gap:7px; min-width:78px; padding:9px 13px; border:1px solid rgba(255,255,255,.72); border-radius:999px; background:rgba(255,255,255,.9); color:#1c1c1e; box-shadow:0 8px 24px rgba(0,0,0,.16); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); font-size:1rem; font-weight:800; font-variant-numeric:tabular-nums; pointer-events:auto; cursor:pointer; }
+        #floating-timer:active { transform:translateX(-50%) scale(.96); }
         #floating-timer svg { width:18px; height:18px; color:var(--primary); }
-        body.secondary-page-active #floating-timer.is-running { display:flex; }
         body.calendar-page-active #floating-timer.is-running { left:50%; right:auto; transform:translateX(-50%); }
         body.calendar-page-active #floating-timer.is-running { left:50%; right:auto; transform:translateX(-50%); }
         #set-counter { font-size: 1.2rem; font-weight: bold; color: #34c759; text-align: right; }
         .btn-group { display: flex; gap: 8px; }
         .btn-group button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
         #btn-rest-timer, #btn-switch-timer { padding-top:18px; padding-bottom:18px; }
+
+        /* 全螢幕計時器（側邊欄開啟） */
+        #timer-fullscreen { position:fixed; inset:0; z-index:3200; display:none; flex-direction:column; box-sizing:border-box; padding:calc(env(safe-area-inset-top,0px) + 18px) 22px calc(env(safe-area-inset-bottom,0px) + 26px); background:#f2f2f7; color:#1c1c1e; overflow:hidden; }
+        #timer-fullscreen.open { display:flex; }
+        .timer-fs-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .timer-fs-title { font-size:1.25rem; font-weight:800; color:var(--primary); margin:0; }
+        .timer-fs-close { border:none; background:rgba(120,120,128,.16); color:inherit; width:44px; height:44px; border-radius:50%; font-size:1.3rem; cursor:pointer; flex:0 0 auto; }
+        .timer-fs-main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:0; width:100%; }
+        #timer-fullscreen #timer-display { font-size:clamp(5.5rem, 26vw, 11rem); text-align:center; margin:0; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+        #timer-fullscreen #set-counter { text-align:center; min-height:1.6em; font-size:1.35rem; margin-top:8px; }
+        .timer-fs-presets { width:100%; max-width:520px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin:26px 0 16px; }
+        .timer-fs-preset { background:rgba(255,255,255,.75); border:1px solid rgba(0,0,0,.06); border-radius:18px; padding:14px 6px; min-width:0; text-align:center; box-sizing:border-box; }
+        .timer-fs-preset-label { font-size:.9rem; font-weight:700; color:#636366; margin-bottom:8px; white-space:nowrap; }
+        .timer-fs-stepper { display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; }
+        .timer-fs-stepper button { width:36px; height:36px; border-radius:50%; border:none; background:rgba(0,122,255,.14); color:var(--primary); font-size:1.3rem; font-weight:800; cursor:pointer; flex:0 0 auto; }
+        .timer-fs-preset-value { font-size:1.15rem; font-weight:800; min-width:52px; font-variant-numeric:tabular-nums; }
+        .timer-fs-actions { width:100%; max-width:520px; display:flex; gap:10px; }
+        .timer-fs-actions button { flex:1; border:none; border-radius:16px; padding:20px 6px; font-size:1rem; font-weight:800; cursor:pointer; white-space:nowrap; }
+        #btn-timer-pause { background:rgba(120,120,128,.18); color:inherit; flex:.8; }
+        #btn-timer-pause:disabled { opacity:.4; }
+        body.dark-mode #timer-fullscreen { background:#000; color:#fff; }
+        body.dark-mode .timer-fs-preset { background:rgba(44,44,46,.85); border-color:rgba(255,255,255,.1); }
+        body.dark-mode .timer-fs-preset-label { color:#AEAEB2; }
+        body.timer-fullscreen-open #floating-timer { display:none !important; }
+
+        /* 紀錄訓練上移全滿版：拿掉計時器後訓練區填滿主畫面 */
+        body.main-screen-locked { display:block; padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px)); } /* 最小留白；FAB 懸浮右下，捲到底可疊卡片邊緣，不為它留整段空白 */
+        body.main-screen-locked .card[data-type].active { margin-bottom:0; }
+        body.main-screen-locked .training-scroll-content { height:auto !important; min-height:0; overflow:visible; }
+        #floating-timer.is-running { display:flex; }
 
         /* 計時結束時的紅色全螢幕閃爍動畫背景疊加層 */
         .flash-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1500; display: none; pointer-events: none; }
@@ -461,7 +489,7 @@
         body.dark-mode .gym-calendar-day.is-today { background:rgba(0,122,255,.28); border-color:#0A84FF; }
         body.dark-mode .gym-calendar-day.is-today .gym-calendar-day-number { color:#fff; }
 
-        /* i珍食獵人：健身助手原生即時庫存介面。 */
+        /* ｉ珍食獵人：健身助手原生即時庫存介面。 */
         #card-food-hunter { height:calc(100dvh - env(safe-area-inset-top,0px) - 70px); margin:0; padding:14px; overflow:hidden; box-sizing:border-box; }
         #card-food-hunter.active { display:flex; flex-direction:column; }
         .food-hunter-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
@@ -626,7 +654,7 @@
         
         /* 鎖定頁面滑動的類別 */
         .scroll-locked {
-            height: 105vh !important;
+            height: auto;
         }
 
         /* ==========================================================================
@@ -683,7 +711,247 @@
         .sets-input:disabled { color: #666 !important; opacity: 1 !important; background: transparent !important; cursor: default; }
         body.dark-mode .sets-input:disabled { color: #AEAEB2 !important; }
         body.dark-mode .editing-mode .sets-input { border-bottom: 1px dashed #3094FF !important; color: #3094FF !important; }
+
+        /* ===== 預覽版：新增動作 FAB / modal / 組數次數步進 ===== */
+        .exercise-item{flex-wrap:wrap;row-gap:6px}
+        .stepper-row{flex:0 0 100%;display:flex;justify-content:flex-end;align-items:center;gap:14px;white-space:nowrap}
+        .stepper{display:inline-flex;align-items:center;gap:4px;font-size:.82rem;color:#666;font-weight:700}
+        .stepper button{width:30px;height:30px;border-radius:50%;border:1px solid #d7e6ff;background:#E5F0FF;color:#007AFF;font-size:1.05rem;font-weight:800;line-height:1;cursor:pointer;padding:0}
+        .stepper button:active{transform:scale(.94)}
+        .stepper .step-val{min-width:24px;text-align:center;color:#007AFF;font-size:1rem}
+        body.dark-mode .stepper{color:#AEAEB2}
+        body.dark-mode .stepper button{background:#1A2026;border-color:#007AFF;color:#3094FF}
+        body.dark-mode .stepper .step-val{color:#3094FF}
+        #fab-add-exercise{position:fixed;right:18px;bottom:calc(24px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:none;background:#007AFF;color:#fff;font-size:2rem;line-height:1;box-shadow:0 8px 24px rgba(0,122,255,.45);z-index:900;cursor:pointer;display:none}
+        #fab-add-exercise:active{transform:scale(.95)}
+        #add-exercise-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+        #add-exercise-overlay.open{display:flex}
+        .add-exercise-box{background:#fff;color:#1C1C1E;border-radius:18px;padding:20px;width:100%;max-width:340px;box-sizing:border-box}
+        .add-exercise-box h3{margin:0 0 14px}
+        .add-exercise-box label{display:block;font-size:.85rem;font-weight:700;color:#666;margin:12px 0 6px}
+        .add-exercise-box input,.add-exercise-box select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:1rem;background:#fff;color:#1C1C1E}
+        .add-exercise-nums{display:flex;gap:12px}.add-exercise-nums>div{flex:0 0 calc(50% - 6px);min-width:0}.add-exercise-nums label{white-space:nowrap}
+        .add-exercise-actions{display:flex;gap:10px;margin-top:18px}
+        .add-exercise-actions button{flex:1;padding:12px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer}
+        #add-exercise-cancel{background:#E5E5EA;color:#333}
+        #add-exercise-confirm{background:#007AFF;color:#fff}
+        body.dark-mode .add-exercise-box{background:#1C1C1E;color:#fff}
+        body.dark-mode .add-exercise-box label{color:#AEAEB2}
+        body.dark-mode .add-exercise-box input,body.dark-mode .add-exercise-box select{background:#2C2C2E;border-color:#48484A;color:#fff}
+        body.dark-mode #add-exercise-cancel{background:#3A3A3C;color:#fff}
         
+        /* ===== 全介面視覺統一（設計系統） ===== */
+        :root{
+            --primary:#007AFF; --primary-soft:rgba(0,122,255,.12); --accent:#5856D6;
+            --success:#34C759; --danger:#FF3B30; --bg:#F2F2F7;
+            --text:#1C1C1E; --text-2:#636366; --text-3:#8E8E93;
+            --surface:rgba(255,255,255,.78); --surface-solid:#FFFFFF;
+            --border:rgba(60,60,67,.14); --fill:rgba(120,120,128,.14);
+            --radius-s:10px; --radius-m:14px; --radius-l:20px;
+            --shadow:0 8px 28px rgba(0,0,0,.06); --shadow-float:0 10px 28px rgba(0,0,0,.16);
+            --fs-title:1.2rem; --fs-h3:1.12rem; --fs-body:1rem; --fs-sub:.88rem; --fs-cap:.8rem;
+        }
+        body{color:var(--text);font-size:var(--fs-body);letter-spacing:.01em}
+        h3{font-size:var(--fs-h3);font-weight:800;line-height:1.3}
+        .logo-container{font-size:var(--fs-title);font-weight:800;color:var(--primary)}
+        .sidebar-header{font-size:var(--fs-title);font-weight:800;color:var(--primary);border-bottom-color:var(--border)}
+        .sidebar-item{font-size:var(--fs-body);font-weight:600;color:var(--text);padding:19px 24px;gap:14px}
+        .sidebar-item:active{background:var(--primary-soft);color:var(--primary)}
+        .sidebar{background:rgba(255,255,255,.82);border-right:1px solid var(--border);box-shadow:var(--shadow-float)}
+        .tab-btn{border-radius:var(--radius-m);font-size:.9rem;font-weight:700;padding:11px 5px}
+        .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);box-shadow:var(--shadow);padding:18px}
+        .exercise-item{padding:11px 0;border-bottom:1px solid var(--border)}
+        .exercise-name{font-size:var(--fs-body);font-weight:600;color:var(--text)}
+        .weight-input,.date-input,input,select,textarea{border-radius:var(--radius-s)}
+        .weight-input{border:1px solid var(--border);background:var(--surface-solid);color:var(--primary);font-size:1.05rem;font-weight:800;padding:7px 6px}
+        .date-input{border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:.95rem;font-weight:700}
+        .unit-text,.unit-select{color:var(--text-2);font-size:var(--fs-sub);font-weight:700}
+        button{font-family:inherit}
+        .btn-record{background:var(--success);border-radius:var(--radius-m);padding:15px;font-size:var(--fs-body);font-weight:800;box-shadow:0 8px 20px rgba(52,199,89,.28)}
+        .btn-add-exercise,.btn-bottom-save{background:rgba(52,199,89,.14);color:#248A3D;border-radius:var(--radius-s);font-size:var(--fs-sub);font-weight:800;padding:9px 16px}
+        .btn-add-exercise{background:var(--primary-soft);color:var(--primary)}
+        .btn-bottom-cancel,.btn-ok,#add-exercise-cancel{background:var(--fill);color:var(--text);border-radius:var(--radius-s);font-size:var(--fs-sub);font-weight:800;padding:9px 16px}
+        .btn-del{background:var(--danger);border-radius:var(--radius-m);font-size:var(--fs-body);font-weight:800}
+        .btn-ok{border-radius:var(--radius-m);font-size:var(--fs-body);padding:12px}
+        .modal-content,.add-exercise-box{border-radius:22px;background:var(--surface-solid);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow-float)}
+        #modal-details,#choice-modal #choice-modal-details{background:var(--bg);border-radius:var(--radius-m);color:var(--text);font-size:.95rem}
+        .add-exercise-box label{color:var(--text-2);font-size:var(--fs-sub)}
+        .add-exercise-box input,.add-exercise-box select{border:1px solid var(--border);border-radius:var(--radius-s);background:var(--surface-solid);color:var(--text)}
+        .add-exercise-actions button{border-radius:var(--radius-m);font-size:var(--fs-body);font-weight:800}
+        #add-exercise-confirm{background:var(--primary);color:#fff}
+        .stepper{color:var(--text-2);font-size:var(--fs-cap)}
+        .stepper button{background:var(--primary-soft);border:1px solid transparent;color:var(--primary)}
+        .stepper .step-val{color:var(--primary)}
+        #fab-add-exercise{background:var(--primary);box-shadow:0 10px 26px rgba(0,122,255,.4)}
+        #floating-timer{background:rgba(255,255,255,.92);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow-float);font-size:var(--fs-body)}
+        #floating-timer svg{color:var(--primary)}
+        #timer-fullscreen{background:var(--bg);color:var(--text)}
+        .timer-fs-title{font-size:var(--fs-title);color:var(--primary)}
+        .timer-fs-preset{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);box-shadow:var(--shadow)}
+        .timer-fs-preset-label{color:var(--text-2);font-size:var(--fs-sub)}
+        .timer-fs-stepper button{background:var(--primary-soft);color:var(--primary)}
+        .timer-fs-actions button{border-radius:var(--radius-m);font-size:var(--fs-body);font-weight:800}
+        .tour-btn{border-radius:var(--radius-m);font-size:var(--fs-sub);font-weight:800}
+        .gym-settings-section-title{font-size:var(--fs-sub);font-weight:800;color:var(--text-2)}
+        /* 深色模式同步統一 */
+        body.dark-mode{--bg:#000000;--text:#FFFFFF;--text-2:#AEAEB2;--text-3:#8E8E93;
+            --surface:rgba(44,44,46,.78);--surface-solid:#1C1C1E;--border:rgba(255,255,255,.12);
+            --fill:rgba(120,120,128,.28);--primary-soft:rgba(48,148,255,.18);
+            --shadow:0 8px 28px rgba(0,0,0,.35);--shadow-float:0 10px 28px rgba(0,0,0,.45)}
+        body.dark-mode .sidebar{background:rgba(28,28,30,.88)}
+        body.dark-mode .sidebar-item{color:var(--text)}
+        body.dark-mode .sidebar-item:active{background:var(--primary-soft);color:#3094FF}
+        body.dark-mode .card{background:var(--surface);border-color:var(--border)}
+        body.dark-mode .exercise-name{color:var(--text)}
+        body.dark-mode .exercise-item{border-bottom-color:var(--border)}
+        body.dark-mode .weight-input{background:#2C2C2E;border-color:var(--border);color:#3094FF}
+        body.dark-mode .date-input{background:#2C2C2E;border-color:var(--border);color:var(--text)}
+        body.dark-mode .modal-content,body.dark-mode .add-exercise-box{background:var(--surface-solid);color:var(--text)}
+        body.dark-mode #modal-details,body.dark-mode #choice-modal #choice-modal-details{background:#2C2C2E;color:var(--text)}
+        body.dark-mode .btn-bottom-cancel,body.dark-mode .btn-ok,body.dark-mode #add-exercise-cancel{background:var(--fill);color:var(--text)}
+        body.dark-mode #floating-timer{background:rgba(28,28,30,.92);color:var(--text);border-color:var(--border)}
+        body.dark-mode #timer-fullscreen{background:#000;color:var(--text)}
+        body.dark-mode .timer-fs-preset{background:var(--surface);border-color:var(--border)}
+        body.dark-mode .stepper button{background:var(--primary-soft);border-color:transparent;color:#3094FF}
+
+        /* ===== 動作列緊湊均衡版面（2026-12-20） ===== */
+        .exercise-list .exercise-item{flex-wrap:wrap;row-gap:8px;column-gap:12px;padding:10px 2px;box-sizing:border-box}
+        .exercise-list .exercise-item>div:first-child{flex:1 1 auto;min-width:0}
+        .exercise-list .exercise-name{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+        .exercise-list .input-group{flex:0 0 auto;gap:6px}
+        .exercise-list .weight-input{width:72px;margin-left:0 !important;box-sizing:border-box}
+        /* 步進列固定兩欄等寬 grid：每列膠囊寬度一致、左右邊界上下對齊成直線 */
+        .stepper-row{flex:0 0 100%;width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:10px;white-space:nowrap;box-sizing:border-box}
+        /* 膠囊內固定欄寬：標籤彈性欄 + − 32px + 數字 28px + ＋ 32px，一位/兩位數字都不改變寬度與按鈕位置 */
+        .stepper{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 30px 26px 30px;align-items:center;column-gap:2px;background:var(--fill);border-radius:999px;padding:5px 6px;box-sizing:border-box;font-size:.72rem;letter-spacing:0;overflow:hidden}
+        .stepper .stepper-label{min-width:0;padding-left:5px;white-space:nowrap}
+        .stepper button{width:30px;height:30px;font-size:1.05rem;box-sizing:border-box;margin:0;padding:0}
+        .stepper .step-val{width:26px;text-align:center;font-size:.92rem;font-weight:800;font-variant-numeric:tabular-nums}
+        .training-scroll-content{padding-bottom:0;box-sizing:border-box}
+        #fab-add-exercise{width:52px;height:52px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom, 0px));font-size:1.8rem}
+        /* 新增動作 FAB 只在紀錄訓練頁顯示：日曆／單位換算／ｉ珍食／系統設定等次要頁一律隱藏 */
+        body.secondary-page-active #fab-add-exercise{display:none !important}
+
+        /* ===== 訓練項目放大＋健身 app 風美化（2026-12-20，參考 Strong/Hevy/Fitbod） ===== */
+        .card{border-radius:24px;padding:20px 18px;box-shadow:0 12px 32px rgba(0,0,0,.07)}
+        body.dark-mode .card{box-shadow:0 12px 32px rgba(0,0,0,.4)}
+        .tab-btn{border-radius:16px;padding:13px 6px;font-size:.95rem;font-weight:800;letter-spacing:.02em}
+        .exercise-list .exercise-item{row-gap:10px;padding:15px 2px}
+        .exercise-list .exercise-item:last-child{border-bottom:none}
+        /* 動作名稱：每列主角，大字加粗；不換行不截斷，長名由 JS 自動縮小該列 */
+        .exercise-list .exercise-name{font-size:1.24rem;font-weight:800;line-height:1.25;letter-spacing:.01em;color:var(--text);white-space:nowrap;overflow:visible;text-overflow:clip}
+        /* 重量數字同步放大、等寬對齊，輸入框做成柔和填色塊 */
+        .exercise-list .weight-input{width:74px;height:42px;padding:4px 3px;border:none;border-radius:12px;background:var(--fill);font-size:1.18rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0}
+        .exercise-list .weight-input:focus{outline:2px solid var(--primary);outline-offset:1px;background:var(--surface-solid)}
+        body.dark-mode .exercise-list .weight-input{background:rgba(120,120,128,.24);color:#409CFF}
+        body.dark-mode .exercise-list .weight-input:focus{background:#2C2C2E}
+        .exercise-list .unit-text,.exercise-list .unit-select{font-size:.85rem;font-weight:700;color:var(--text-3)}
+        /* 步進膠囊精緻化：標籤弱化、數字突出、按鈕柔和圓鈕；兩欄對齊維持 */
+        .stepper{background:var(--fill);padding:6px 7px;font-size:.74rem}
+        .stepper .stepper-label{color:var(--text-3);font-weight:700;letter-spacing:.04em}
+        .stepper button{width:30px;height:30px;background:var(--surface-solid);color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.10);font-size:1.1rem;font-weight:800}
+        body.dark-mode .stepper button{background:rgba(255,255,255,.10);color:#409CFF;box-shadow:none}
+        .stepper button:active{transform:scale(.92)}
+        .stepper .step-val{font-size:1rem;font-weight:800;color:var(--text)}
+        body.dark-mode .stepper .step-val{color:#fff}
+        .card-note{border-radius:14px;padding:13px 14px;font-size:.95rem}
+        .btn-record{border-radius:16px;padding:17px;font-size:1.05rem;letter-spacing:.03em}
+
+        /* ===== 標題加大（2026-12-20） ===== */
+        :root{--fs-title:1.5rem;--fs-h3:1.3rem}
+        .logo-container{font-size:1.55rem;font-weight:850;letter-spacing:.01em;white-space:nowrap}
+        .sidebar-header{font-size:1.5rem;font-weight:850;white-space:nowrap}
+        .training-title-row{gap:12px;flex-wrap:nowrap}
+        .training-title-row>h3{font-size:1.42rem;font-weight:850;line-height:1.2;white-space:nowrap}
+        .training-title-date{width:168px;min-width:168px;flex:0 0 168px;font-size:1.08rem;font-weight:800;color:var(--text)}
+        body.dark-mode .training-title-date{color:#fff}
+        .training-title-edit{width:36px;height:36px;flex:0 0 auto}
+        .training-title-edit svg{width:24px;height:24px}
+        h3{font-size:var(--fs-h3);font-weight:850}
+        .gym-calendar-title,.food-hunter-header h2,.timer-fs-title{font-size:1.5rem;font-weight:850;white-space:nowrap}
+        .sidebar-item{font-size:1.08rem}
+        .page-title{font-size:1.42rem;font-weight:850;line-height:1.2;white-space:nowrap}
+
+        /* ===== 截圖修正（2026-12-20）：收緊最後一列與備註間距、步進圓鈕縮小不疊字 ===== */
+        .card[data-type] .bottom-manage-bar{margin:0}
+        .card[data-type].editing-mode .bottom-manage-bar{margin:12px 0 4px}
+        .exercise-list .exercise-item:last-child{padding-bottom:8px}
+        .card[data-type] > .training-note-row{margin-top:6px !important}
+        .stepper{grid-template-columns:minmax(0,1fr) 26px 24px 26px;column-gap:4px;padding:5px 8px}
+        .stepper .stepper-label{padding-left:4px;overflow:visible}
+        .stepper button{width:26px;height:26px;font-size:1rem}
+        .stepper .step-val{width:24px}
+
+        /* ===== 有氧／HIIT 項目文字與其他分頁統一（2026-12-20） ===== */
+        #card-leg .exercise-item,#card-hiit .exercise-item{padding:15px 2px;column-gap:12px;box-sizing:border-box}
+        #card-leg .exercise-item>span:first-child,#card-hiit .exercise-item>span:first-child{font-size:1.24rem;font-weight:800;line-height:1.25;letter-spacing:.01em;color:var(--text);white-space:nowrap;flex:0 0 auto}
+        #card-leg .input-group,#card-hiit .input-group{gap:6px;flex:0 0 auto}
+        #card-leg .weight-input,#card-hiit .weight-input{width:74px;height:42px;padding:4px 3px;border:none;border-radius:12px;background:var(--fill);font-size:1.18rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0;box-sizing:border-box}
+        #card-leg .weight-input:focus,#card-hiit .weight-input:focus{outline:2px solid var(--primary);outline-offset:1px;background:var(--surface-solid)}
+        body.dark-mode #card-leg .weight-input,body.dark-mode #card-hiit .weight-input{background:rgba(120,120,128,.24);color:#409CFF}
+        body.dark-mode #card-leg .weight-input:focus,body.dark-mode #card-hiit .weight-input:focus{background:#2C2C2E}
+        #card-leg .unit-text,#card-hiit .unit-text{font-size:.85rem;font-weight:700;color:var(--text-3);width:auto;white-space:nowrap}
+        /* 時間欄：三格等寬，數字與其他項目同級、不擠不換行 */
+        #card-leg #input-hr,#card-leg #input-min,#card-leg #input-sec{width:54px !important}
+        #card-hiit #hiit-min,#card-hiit #hiit-sec{width:62px !important}
+        /* 統計列（配速／預估燃燒）與卡片樣式統一，深色模式可讀 */
+        #card-leg .stat-row,#card-hiit .stat-row{background:var(--fill) !important;border-radius:16px !important;margin-top:14px !important;padding:16px 12px !important}
+        #card-leg .stat-label,#card-hiit .stat-label{font-size:.85rem !important;font-weight:700;color:var(--text-3) !important;margin-bottom:6px !important;white-space:nowrap}
+        #display-pace,#display-calories,#display-hiit-calories{font-size:1.35rem !important;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+        #card-leg .stat-divider{background:var(--border) !important}
+
+        /* ===== 有氧／HIIT 輸入框右邊界對齊（2026-12-20） ===== */
+        /* 單位欄固定寬度：kg/km/%/秒 佔同寬，輸入框右邊界上下成一直線 */
+        #card-leg .unit-text,#card-hiit .unit-text{width:28px !important;flex:0 0 28px;text-align:left;box-sizing:border-box}
+        /* 時間列中間單位（時/分）較窄，最後「秒」與上方單位同寬，秒數框右邊界對齊上方 */
+        #card-leg #input-hr + .unit-text,#card-leg #input-min + .unit-text,
+        #card-hiit #hiit-min + .unit-text{width:18px !important;flex-basis:18px}
+        #card-leg #input-hr,#card-leg #input-min,#card-leg #input-sec{width:50px !important;flex:0 0 50px}
+        #card-hiit #hiit-min,#card-hiit #hiit-sec{flex:0 0 62px}
+        #card-leg .weight-input,#card-hiit .weight-input{flex:0 0 auto}
+
+        /* ===== 全頁一致性修正（2026-12-20 逐頁檢查） ===== */
+        /* 頁標題統一：與紀錄訓練／訓練日曆同級 1.42rem 藍色（單位換算／系統設定原 1.3rem、ｉ珍食原 1.5rem 黑、計時器原 1.5rem） */
+        #card-converter .card-header h3,#card-settings .card-header h3{font-size:1.42rem;font-weight:850;line-height:1.2;white-space:nowrap}
+        .food-hunter-header h2{font-size:1.42rem;font-weight:850;color:var(--primary)}
+        .timer-fs-title{font-size:1.42rem}
+        /* 日曆月份是次標題，不大於頁標題 */
+        .gym-calendar-title{font-size:1.25rem}
+        /* reps/sec 隱藏每組次數後，組數膠囊滿版，不留右半空白（練腹／自訂等） */
+        .stepper-row:has(>.reps-stepper[style*="display:none"]){grid-template-columns:1fr}
+        /* 新增動作視窗選 reps/sec 時組數欄滿版 */
+        .add-exercise-nums:has(>#add-ex-reps-field[style*="display: none"]) > div:first-child,
+        .add-exercise-nums:has(>#add-ex-reps-field[style*="display:none"]) > div:first-child{flex:1 1 auto}
+        /* 「每組次數」標籤在 390px 膠囊內不截斷 */
+        .stepper .stepper-label{letter-spacing:0;padding-left:2px}
+        /* 單位欄固定寬度：kg/lbs/reps/sec 佔同寬，重量框右邊界各列對齊（比照有氧單位欄） */
+        .exercise-list .unit-select{width:36px !important;flex:0 0 36px;box-sizing:border-box;text-align:center}
+        /* 淺色模式對比：未選分頁不要淡到看不清、小字加深一級 */
+        body:not(.dark-mode) .tab-btn{opacity:.68}
+        body:not(.dark-mode) .tab-btn.active{opacity:1}
+        .stepper .stepper-label{color:var(--text-2)}
+        .exercise-list .unit-text,.exercise-list .unit-select{color:var(--text-2)}
+        .custom-training-label-control input{color:var(--text)}
+        #card-converter p{color:#6B7280 !important}
+        .food-hunter-header p,.food-hunter-empty{color:#6B7280}
+        .gym-setting-copy small,.gym-backup-card small{color:#6B7280}
+        body.dark-mode .food-hunter-header p,body.dark-mode .food-hunter-empty{color:#AEAEB2}
+        body.dark-mode .gym-setting-copy small,body.dark-mode .gym-backup-card small{color:#AEAEB2}
+        /* 日曆分享按鈕字級與其他頁儲存鈕接近 */
+        #share-btns-container .btn-record{font-size:.98rem !important;padding:14px 8px !important}
+        /* FAB 浮在儲存鈕右下角時不蓋文字：按鈕文字區右側預留 */
+        .card[data-type="chest"] > .btn-calendar-only,.card[data-type="shoulder"] > .btn-calendar-only,.card[data-type="arm"] > .btn-calendar-only,.card[data-type="abs"] > .btn-calendar-only,.card[data-type="leg-strength"] > .btn-calendar-only,.card[data-type="custom-training"] > .btn-calendar-only{padding-right:64px}
+
+        /* ===== 卡片頂部留白收緊（2026-12-20 截圖修正） ===== */
+        /* 分頁列到卡片間距縮小 */
+        .tab-menu{margin-bottom:2px;padding-bottom:2px}
+        /* 卡片上 padding 統一收緊（原 20px），各頁一致 */
+        .card{padding-top:12px}
+        /* 訓練卡第一列貼近卡片頂部（原卡片 20 + 列 15 = 35px，改為 12 + 6 = 18px） */
+        .card[data-type] .exercise-list .exercise-item:first-child{padding-top:6px}
+        #card-leg .exercise-item:first-of-type,#card-hiit .exercise-item:first-of-type{padding-top:6px}
+        /* 其他頁卡片標題列下間距同步收緊 */
+        .card-header{margin-bottom:10px}
     </style>
 </head>
 <body>
@@ -749,6 +1017,10 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             主畫面
         </div>
+        <div class="sidebar-item" onclick="handleMenuClick('timer')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+            計時器
+        </div>
         <div class="sidebar-item" onclick="handleMenuClick('calendar')">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
             訓練日曆
@@ -759,7 +1031,7 @@
         </div>
         <div class="sidebar-item" onclick="handleMenuClick('food-hunter')">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 3.5 6.5 2M16 3.5 17.5 2"/></svg>
-            i珍食獵人
+            ｉ珍食獵人
         </div>
         <div class="sidebar-item" onclick="handleMenuClick('settings')">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -767,21 +1039,32 @@
         </div>
     </div>
 
-    <div id="timer-title" style="margin: 0 0 10px 0;"><h3 style="color:var(--primary); margin:0;">計時器</h3></div>
-    <div class="timer-panel">
-        <div class="timer-header">
+    <div id="timer-fullscreen" role="dialog" aria-modal="true" aria-label="計時器">
+        <div class="timer-fs-top">
+            <h3 class="timer-fs-title">計時器</h3>
+            <button type="button" class="timer-fs-close" onclick="closeFullscreenTimer()" aria-label="關閉計時器">✕</button>
+        </div>
+        <div class="timer-fs-main">
             <div id="timer-display">00:00</div>
             <div id="set-counter"></div>
-        </div>
-        <div class="btn-group">
-            <button style="background:var(--primary);color:white;font-size:0.8rem;" id="btn-rest-timer" onclick="startRestTimer()">組間間隔</button>
-            <button style="background:#5856D6;color:white;font-size:0.8rem;" id="btn-switch-timer" onclick="startSwitchTimer()">動作間隔</button>
-            <button style="background:#E5E5EA; color:#1c1c1e; flex: 0.4; display:flex; align-items:center; justify-content:center;" onclick="resetTimer()">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                    <path d="M3 3v5h5"/>
-                </svg>
-            </button>
+            <div class="timer-fs-presets">
+                <div class="timer-fs-preset">
+                    <div class="timer-fs-preset-label">組間休息預設</div>
+                    <div class="timer-fs-stepper"><button type="button" aria-label="組間休息減少30秒" onclick="adjustTimerPreset('rest',-30)">−</button><span class="timer-fs-preset-value" id="timer-preset-rest">2:00</span><button type="button" aria-label="組間休息增加30秒" onclick="adjustTimerPreset('rest',30)">＋</button></div>
+                </div>
+                <div class="timer-fs-preset">
+                    <div class="timer-fs-preset-label">動作間隔預設</div>
+                    <div class="timer-fs-stepper"><button type="button" aria-label="動作間隔減少30秒" onclick="adjustTimerPreset('switch',-30)">−</button><span class="timer-fs-preset-value" id="timer-preset-switch">4:00</span><button type="button" aria-label="動作間隔增加30秒" onclick="adjustTimerPreset('switch',30)">＋</button></div>
+                </div>
+            </div>
+            <div class="timer-fs-actions">
+                <button style="background:var(--primary);color:white;" id="btn-rest-timer" onclick="startRestTimer()">組間間隔</button>
+                <button style="background:#5856D6;color:white;" id="btn-switch-timer" onclick="startSwitchTimer()">動作間隔</button>
+            </div>
+            <div class="timer-fs-actions" style="margin-top:10px;">
+                <button type="button" id="btn-timer-pause" onclick="toggleTimerPause()" disabled>暫停</button>
+                <button type="button" style="background:rgba(255,59,48,.14);color:#FF3B30;flex:.8;" onclick="resetTimer()">重設</button>
+            </div>
         </div>
     </div>
 
@@ -794,7 +1077,7 @@
             </div>
         </div>
     </div>
-    <div id="floating-timer" role="button" tabindex="0" aria-label="返回主畫面計時器" onclick="returnToMainTimer()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();returnToMainTimer();}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg><span id="floating-timer-value">00:00</span></div>
+    <div id="floating-timer" role="button" tabindex="0" aria-label="開啟計時器" onclick="returnToMainTimer()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();returnToMainTimer();}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg><span id="floating-timer-value">00:00</span></div>
     <div class="tab-menu">
         <button class="tab-btn active" data-card-index="0" style="background:var(--chest)" onclick="switchTab(0)">🔥 練胸</button>
         <button class="tab-btn" data-card-index="1" style="background:var(--shoulder)" onclick="switchTab(1)">⚡ 練肩</button>
@@ -891,10 +1174,10 @@
         <div class="exercise-item"><span>距離</span><div class="input-group"><input type="number" step="any" inputmode="decimal" class="weight-input" oninput="saveCurrentWeight(this)" data-id="leg_1" placeholder="0"><span class="unit-text">km</span></div></div>
         <div class="exercise-item"><span>坡度</span><div class="input-group"><input type="number" step="any" inputmode="decimal" class="weight-input" id="input-incline" oninput="saveCurrentWeight(this); updateCardioStats()" data-id="leg_incline" placeholder="0"><span class="unit-text">%</span></div></div>
         <div class="exercise-item"><span>時間</span><div class="input-group"><input type="number" inputmode="decimal" class="weight-input" style="width: 40px;" id="input-hr" oninput="saveCurrentWeight(this)" data-id="leg_hr" placeholder="0"><span class="unit-text" style="width: 15px;">時</span><input type="number" inputmode="decimal" class="weight-input" style="width: 40px;" id="input-min" oninput="saveCurrentWeight(this)" data-id="leg_min" placeholder="0"><span class="unit-text" style="width: 15px;">分</span><input type="number" inputmode="decimal" class="weight-input" style="width: 40px;" id="input-sec" oninput="saveCurrentWeight(this)" data-id="leg_sec" placeholder="0"><span class="unit-text" style="width: 15px;">秒</span></div></div>
-        <div class="exercise-item" style="background: #f0f9ff; border-radius: 12px; margin-top: 10px; padding: 12px; border-bottom: none;">
-            <div style="flex: 1; text-align: center;"><div style="font-size: 0.85rem; color: #666; margin-bottom: 4px;">平均配速</div><div id="display-pace" style="font-weight: 800; color: var(--primary); font-size: 1.2rem;">--'--"</div></div>
-            <div style="width: 1px; height: 30px; background: #ddd; margin: 0 10px;"></div>
-            <div style="flex: 1; text-align: center;"><div style="font-size: 0.85rem; color: #666; margin-bottom: 4px;">預估燃燒</div><div id="display-calories" style="font-weight: 800; color: #FF9500; font-size: 1.2rem;">0 kcal</div></div>
+        <div class="exercise-item stat-row" style="background: #f0f9ff; border-radius: 12px; margin-top: 10px; padding: 12px; border-bottom: none;">
+            <div style="flex: 1; text-align: center;"><div class="stat-label" style="font-size: 0.85rem; color: #666; margin-bottom: 4px;">平均配速</div><div id="display-pace" style="font-weight: 800; color: var(--primary); font-size: 1.2rem;">--'--"</div></div>
+            <div class="stat-divider" style="width: 1px; height: 30px; background: #ddd; margin: 0 10px;"></div>
+            <div style="flex: 1; text-align: center;"><div class="stat-label" style="font-size: 0.85rem; color: #666; margin-bottom: 4px;">預估燃燒</div><div id="display-calories" style="font-weight: 800; color: #FF9500; font-size: 1.2rem;">0 kcal</div></div>
         </div>
         <button class="btn-record btn-calendar-only" onclick="saveToHistory('有氧', this, '#5AC8FA')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>儲存到日曆</button>
     </div>
@@ -908,8 +1191,8 @@
                 <input type="number" inputmode="decimal" class="weight-input" style="width: 45px;" id="hiit-sec" oninput="saveCurrentWeight(this)" data-id="hiit_weight_sec" placeholder="0"><span class="unit-text">秒</span>
             </div>
         </div>
-        <div class="exercise-item" style="background: #f5f3ff; border-radius: 12px; margin-top: 10px; padding: 12px; border-bottom: none;">
-            <div style="flex: 1; text-align: center;"><div style="font-size: 0.85rem; color: #666; margin-bottom: 4px;">預估燃燒</div><div id="display-hiit-calories" style="font-weight: 800; color: #5856D6; font-size: 1.2rem;">0 kcal</div></div>
+        <div class="exercise-item stat-row" style="background: #f5f3ff; border-radius: 12px; margin-top: 10px; padding: 12px; border-bottom: none;">
+            <div style="flex: 1; text-align: center;"><div class="stat-label" style="font-size: 0.85rem; color: #666; margin-bottom: 4px;">預估燃燒</div><div id="display-hiit-calories" style="font-weight: 800; color: #5856D6; font-size: 1.2rem;">0 kcal</div></div>
         </div>
         <button class="btn-record btn-calendar-only" onclick="saveToHistory('HIIT', this, '#5856D6')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>儲存到日曆</button>
     </div>
@@ -948,6 +1231,7 @@
     </div>
     
     <div class="card" id="card-calendar">
+        <h3 class="page-title" style="color:var(--primary);margin:0 0 14px;">訓練日曆</h3>
         <div class="gym-calendar-header">
             <h2 id="gym-calendar-month-year" class="gym-calendar-title"></h2>
             <div class="gym-calendar-nav">
@@ -971,13 +1255,13 @@
         </div>
     </div>
     
-    <div class="card" id="card-food-hunter" aria-label="i珍食獵人">
+    <div class="card" id="card-food-hunter" aria-label="ｉ珍食獵人">
         <div class="food-hunter-header">
-            <div><h2>i珍食獵人</h2><p>附近即期品庫存，實際數量以門市為準</p></div>
+            <div><h2>ｉ珍食獵人</h2><p>附近即期品庫存，實際數量以門市為準</p></div>
         </div>
         <div class="food-hunter-brand-tabs" role="tablist" aria-label="便利商店品牌">
             <button type="button" id="food-brand-familymart" class="food-hunter-brand active" role="tab" aria-selected="true" onclick="switchFoodHunterBrand('familymart')">全家友善食光</button>
-            <button type="button" id="food-brand-seven" class="food-hunter-brand" role="tab" aria-selected="false" onclick="switchFoodHunterBrand('seven')">7‑ELEVEN i珍食</button>
+            <button type="button" id="food-brand-seven" class="food-hunter-brand" role="tab" aria-selected="false" onclick="switchFoodHunterBrand('seven')">7‑ELEVEN ｉ珍食</button>
         </div>
         <div class="food-hunter-family-panel" id="food-hunter-family-panel">
             <div class="food-hunter-search">
@@ -991,7 +1275,7 @@
         <div class="food-hunter-seven-panel" id="food-hunter-seven-panel" hidden>
             <div class="food-hunter-seven-placeholder">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18"/><path d="M5 9V5h14v4"/><path d="M5 9v10h14V9"/><path d="M9 13h6"/></svg>
-                <h3>7‑ELEVEN i珍食</h3>
+                <h3>7‑ELEVEN ｉ珍食</h3>
                 <p>第三方內嵌頁面已移除。目前 7‑ELEVEN 沒有提供可直接供本網頁使用的公開庫存介面，入口會保留供後續串接。</p>
             </div>
         </div>
@@ -1185,6 +1469,7 @@ let calendar; // 存放訓練月曆的相容操作介面
 let countdown; // 存放 setInterval 的計時指標
 let timerEndsAt = Number(localStorage.getItem('gym_timer_ends_at')) || 0;
 let timerFinishedNotified = false;
+let timerPausedRemaining = 0;
 let alarmAudioContext = null;
 let alarmAudioBuffer = null;
 let alarmAudioSource = null;
@@ -1932,6 +2217,7 @@ async function loadRemoteHistoryFromGoogleSheet() {
         localStorage.setItem('gym_history', JSON.stringify(importedData.gym_history || []));
 
         renderAllExerciseLists();
+        updateAddExerciseFab();
         loadAllWeights();
         initTimerSettings();
         initSoundSetting();
@@ -1964,10 +2250,10 @@ const tourSteps = [{
     title: `${getIcon('<path d="M6 3h12l3 6-9 12L3 9l3-6Z"/><path d="m3 9 9 4 9-4"/>')} 你的健身紀錄中心`,
     desc: "用幾個步驟快速認識計時、訓練紀錄與備份功能。之後也能在系統設定中重新開啟導覽。"
 }, {
-    target: '.timer-panel',
+    target: '.menu-icon',
     eyebrow: '掌握節奏',
     title: `${getIcon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/>')} 專業間隔計時器`,
-    desc: "點擊【組間】或【動作】間隔，時間到會自動播放鈴聲與閃爍畫面，幫你精準掌控休息時間！"
+    desc: "從左上角選單開啟全螢幕計時器，點【組間】或【動作】間隔開始倒數，時間到會自動播放鈴聲與閃爍畫面！"
 }, {
     target: '.tab-menu',
     eyebrow: '選擇課表',
@@ -2012,6 +2298,7 @@ window.onload = function() {
     // 初始化並載入各模組元件與設定
     initUserIdentity(); // 載入使用者 E-mail
     renderAllExerciseLists(); // 渲染所有部位的動作清單
+    updateAddExerciseFab();
     prepareTrainingCardScrolling();
     requestAnimationFrame(updateTrainingFourRowHeights);
     initCalendar(); // 載入日曆套件
@@ -2125,10 +2412,9 @@ function toggleSidebar() {
 function handleMenuClick(action) {
     const sidebar = document.getElementById('sidebar');
     if (sidebar && sidebar.classList.contains('active')) toggleSidebar();
-    const timerPanel = document.querySelector('.timer-panel');
+    if (action === 'timer') { openFullscreenTimer(); return; }
     const tabMenu = document.querySelector('.tab-menu');
     const mainTitle = document.getElementById('main-title');
-    const timerTitle = document.getElementById('timer-title');
     document.body.classList.toggle('calendar-page-active', action === 'calendar');
     document.body.classList.toggle('calendar-page-active', action === 'calendar');
 
@@ -2145,16 +2431,12 @@ function handleMenuClick(action) {
     document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
 
     if (action === 'add') { // 回到主畫面紀錄模式
-        timerPanel.style.display = 'block';
         tabMenu.style.display = 'flex';
         if (mainTitle) mainTitle.style.display = 'block';
-        if (timerTitle) timerTitle.style.display = 'block';
         switchTab(activeTrainingCardIndex);
     } else { // 前往工具或獨立設定大頁面
-        timerPanel.style.display = 'none';
         tabMenu.style.display = 'none';
         if (mainTitle) mainTitle.style.display = 'none';
-        if (timerTitle) timerTitle.style.display = 'none';
 
         if (action === 'converter') {
             document.getElementById('card-converter').classList.add('active');
@@ -2171,18 +2453,49 @@ function handleMenuClick(action) {
             document.getElementById('card-settings').classList.add('active');
         }
     }
+    updateAddExerciseFab(); // FAB 只在紀錄訓練頁顯示，切到日曆／換算／ｉ珍食／設定時隱藏
     window.scrollTo({
         top: 0,
         behavior: 'auto'
     });
 }
 
-function returnToMainTimer() {
-    handleMenuClick('add');
-    requestAnimationFrame(() => {
-        const timerPanel = document.querySelector('.timer-panel');
-        if (timerPanel) timerPanel.scrollIntoView({ block: 'start', behavior: 'auto' });
-    });
+function returnToMainTimer() { openFullscreenTimer(); }
+
+function openFullscreenTimer() {
+    const el = document.getElementById('timer-fullscreen');
+    if (!el) return;
+    syncTimerPresetLabels();
+    el.classList.add('open');
+    document.body.classList.add('timer-fullscreen-open');
+}
+function closeFullscreenTimer() {
+    const el = document.getElementById('timer-fullscreen');
+    if (el) el.classList.remove('open');
+    document.body.classList.remove('timer-fullscreen-open');
+    // 計時繼續在背景跑，右上角浮動計時器會顯示剩餘時間，點它可回來
+    updateTimerDisplay(document.getElementById('timer-display')?.innerText || '00:00');
+}
+function formatPresetSeconds(total) {
+    const m = Math.floor(total / 60), sec = Math.round(total % 60);
+    return m + ':' + String(sec).padStart(2, '0');
+}
+function syncTimerPresetLabels() {
+    const rest = (parseFloat(localStorage.getItem('cfg_rest_min')) || 2) * 60;
+    const sw = (parseFloat(localStorage.getItem('cfg_switch_min')) || 4) * 60;
+    const r = document.getElementById('timer-preset-rest');
+    const w = document.getElementById('timer-preset-switch');
+    if (r) r.innerText = formatPresetSeconds(rest);
+    if (w) w.innerText = formatPresetSeconds(sw);
+}
+function adjustTimerPreset(kind, deltaSeconds) {
+    const key = kind === 'rest' ? 'cfg_rest_min' : 'cfg_switch_min';
+    const fallback = kind === 'rest' ? 2 : 4;
+    let seconds = Math.round(((parseFloat(localStorage.getItem(key)) || fallback) * 60 + deltaSeconds) / 30) * 30;
+    seconds = Math.max(30, Math.min(3600, seconds));
+    localStorage.setItem(key, String(seconds / 60));
+    initTimerSettings();
+    syncTimerPresetLabels();
 }
 
 function setFoodHunterStatus(message) {
@@ -2443,25 +2756,7 @@ function prepareTrainingCardScrolling() {
 }
 
 function updateTrainingFourRowHeights() {
-    document.querySelectorAll('.card[data-type]').forEach(function(card) {
-        if (!card.classList.contains('active')) return;
-        const scrollContent = card.querySelector(':scope > .training-scroll-content');
-        if (!scrollContent) return;
-        let items = Array.from(scrollContent.querySelectorAll('.exercise-list .exercise-item'));
-        if (!items.length) items = Array.from(scrollContent.querySelectorAll(':scope > .exercise-item'));
-        if (!items.length) return;
-
-        const visibleItems = items.slice(0, 4);
-        const firstRowHeight = Math.max(1, items[0].getBoundingClientRect().height);
-        let fourRowHeight = visibleItems.reduce(function(total, item) {
-            return total + item.getBoundingClientRect().height;
-        }, 0);
-        if (visibleItems.length < 4) fourRowHeight += firstRowHeight * (4 - visibleItems.length);
-        if (card.id === 'card-hiit') fourRowHeight = firstRowHeight * 4;
-        if (card.id === 'card-leg') fourRowHeight += 78;
-        if (card.id === 'card-hiit') fourRowHeight += 46;
-        scrollContent.style.height = Math.ceil(fourRowHeight) + 'px';
-    });
+    // 訓練項目整頁展開顯示，不再計算固定四列高度。
 }
 
 window.addEventListener('resize', updateTrainingFourRowHeights);
@@ -2472,10 +2767,8 @@ function switchTab(index) {
     document.body.classList.add('main-screen-locked');
     disableConverterScrollLock();
     cancelAllEditing(); // 離開原卡片前自動中斷並還原未儲存的動作自訂編輯
-    document.querySelector('.timer-panel').style.display = 'block';
     document.querySelector('.tab-menu').style.display = 'flex';
     document.getElementById('main-title').style.display = 'block';
-    document.getElementById('timer-title').style.display = 'block';
     document.querySelectorAll('.card').forEach(function(card) {
         card.classList.remove('active');
     });
@@ -2486,9 +2779,9 @@ function switchTab(index) {
         btn.classList.toggle('active', Number(btn.dataset.cardIndex) === index);
     });
     updateTrainingTitleControls();
-    const activeScrollContent = targetCards[index] ? targetCards[index].querySelector('.training-scroll-content') : null;
-    if (activeScrollContent) activeScrollContent.scrollTop = 0;
+    window.scrollTo(0, 0);
     requestAnimationFrame(updateTrainingFourRowHeights);
+    updateAddExerciseFab();
 }
 
 /* ==========================================================================
@@ -2692,7 +2985,7 @@ function renderAllExerciseLists() {
         container.innerHTML = ''; // 清空舊內容
         savedExercises[type].forEach(ex => {
             // 修改處：將原本呼叫的參數加上 ex.sets || 3
-            const item = createExerciseItemHTML(ex.name, ex.id, ex.unit, ex.sets || 3);
+            const item = createExerciseItemHTML(ex.name, ex.id, ex.unit, ex.sets || 3, ex.repsPerSet || 8);
             container.appendChild(item);
         });
     });
@@ -2724,8 +3017,24 @@ function renameCustomTraining() {
 }
 
 
+// 只有重量單位 (kg/lbs) 需要「每組次數」；reps/sec 的輸入框本身就是每組下數/秒數
+function unitUsesRepsPerSet(unit) {
+    return unit === 'kg' || unit === 'lbs';
+}
+function syncExerciseRepsStepper(item) {
+    if (!item) return;
+    const unit = item.querySelector('.unit-select')?.value;
+    const stepper = item.querySelector('.reps-stepper');
+    if (stepper) stepper.style.display = unitUsesRepsPerSet(unit) ? '' : 'none';
+}
+function syncAddExerciseRepsField() {
+    const unit = document.getElementById('add-ex-unit')?.value;
+    const field = document.getElementById('add-ex-reps-field');
+    if (field) field.style.display = unitUsesRepsPerSet(unit) ? '' : 'none';
+}
+
 // 生成單一動作項目的 HTML 結構 (新增 sets 參數，預設 3)
-function createExerciseItemHTML(name, id, unit, sets = 3) {
+function createExerciseItemHTML(name, id, unit, sets = 3, repsPerSet = 8) {
     const div = document.createElement('div');
     div.className = 'exercise-item';
     const units = ['kg', 'lbs', 'reps', 'sec'];
@@ -2738,6 +3047,8 @@ function createExerciseItemHTML(name, id, unit, sets = 3) {
     const safeName = escapeHTML(name);
     const safeId = escapeHTML(id);
     const safeSets = escapeHTML(sets);
+    const safeReps = escapeHTML(repsPerSet);
+    const repsStepperStyle = unitUsesRepsPerSet(unit) ? '' : ' style="display:none"';
     div.innerHTML = `
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <div class="drag-handle">
@@ -2753,17 +3064,19 @@ function createExerciseItemHTML(name, id, unit, sets = 3) {
                         onblur="if(this.value.trim() === '') { this.value = this.dataset.oldVal; } else { saveCurrentWeight(this); }"
                         oninput="saveCurrentWeight(this)">
                     
-                    <select class="unit-select" disabled style="border:none; background:transparent; font-size:0.9rem; color:#666; font-weight:bold; width:45px; -webkit-appearance:none; appearance:none; text-align:center; cursor:pointer;">
+                    <select class="unit-select" disabled onchange="syncExerciseRepsStepper(this.closest('.exercise-item'))" style="border:none; background:transparent; font-size:0.9rem; color:#666; font-weight:bold; width:45px; -webkit-appearance:none; appearance:none; text-align:center; cursor:pointer;">
                         ${optionsHTML}
                     </select>
         
-                    <div style="display: flex; align-items: center; margin-left: -7px;">
-                        <span class="unit-text">x</span>
-                        <input type="number" inputmode="decimal" class="sets-input" value="${safeSets}" disabled style="margin-left: -10px; width:24px; min-width:24px; border:none; background:transparent; border-bottom: 1px solid transparent; font-size:1rem; font-weight:bold; color:#007AFF; text-align:center; padding:0; -webkit-appearance:none;">
-                    </div>
+                    <input type="hidden" class="sets-input" value="${safeSets}">
+                    <input type="hidden" class="reps-input" value="${safeReps}">
         
                     
                     <button class="btn-delete-exercise" onclick="deleteExerciseItem(this)">×</button>
+                </div>
+                <div class="stepper-row">
+                    <span class="stepper"><span class="stepper-label">組</span><button type="button" aria-label="減少組數" onclick="stepExerciseValue(this,'sets',-1)">−</button><span class="step-val sets-val">${safeSets}</span><button type="button" aria-label="增加組數" onclick="stepExerciseValue(this,'sets',1)">＋</button></span>
+                    <span class="stepper reps-stepper"${repsStepperStyle}><span class="stepper-label">每組次數</span><button type="button" aria-label="減少每組次數" onclick="stepExerciseValue(this,'reps',-1)">−</button><span class="step-val reps-val">${safeReps}</span><button type="button" aria-label="增加每組次數" onclick="stepExerciseValue(this,'reps',1)">＋</button></span>
                 </div>
             `;
 
@@ -2801,12 +3114,14 @@ function saveCurrentExerciseLayout(cardElement) {
         const name = item.querySelector('.exercise-name').innerText.trim();
         const id = item.querySelector('.weight-input').dataset.id;
         const unit = item.querySelector('.unit-select').value;
-        const sets = item.querySelector('.sets-input').value || 3; // 抓取當下設定的次數
+        const sets = parseInt(item.querySelector('.sets-input').value) || 3;
+        const repsPerSet = parseInt(item.querySelector('.reps-input')?.value) || 8;
         currentLayout.push({
             id,
             name,
             unit,
-            sets
+            sets,
+            repsPerSet
         });
     });
 
@@ -2814,6 +3129,71 @@ function saveCurrentExerciseLayout(cardElement) {
     localStorage.setItem('custom_exercises', JSON.stringify(savedExercises));
 }
 
+
+
+// 預覽版：動作設定變更後自動上傳（已登入時），失敗才提示
+let exerciseAutoUploadTimer = null;
+function autoUploadExerciseChange() {
+    if (typeof isGymCloudAuthenticated !== 'function' || !isGymCloudAuthenticated()) return;
+    clearTimeout(exerciseAutoUploadTimer);
+    exerciseAutoUploadTimer = setTimeout(function() {
+        syncGymCloudBackup(false).then(function(ok) {
+            if (!ok) showNotice('雲端上傳失敗', '動作設定已存在本機，請確認網路後再手動上傳到雲端。', false);
+        });
+    }, 800);
+}
+function stepExerciseValue(btn, kind, delta) {
+    const item = btn.closest('.exercise-item');
+    const card = btn.closest('.card');
+    if (!item || !card) return;
+    const input = item.querySelector(kind === 'sets' ? '.sets-input' : '.reps-input');
+    const label = item.querySelector(kind === 'sets' ? '.sets-val' : '.reps-val');
+    const max = kind === 'sets' ? 20 : 100;
+    let val = (parseInt(input.value) || (kind === 'sets' ? 3 : 8)) + delta;
+    val = Math.max(1, Math.min(max, val));
+    input.value = val;
+    if (label) label.textContent = val;
+    saveCurrentExerciseLayout(card);
+    autoUploadExerciseChange();
+}
+const STRENGTH_CARD_TYPES = ['chest','shoulder','arm','abs','leg-strength','custom-training'];
+function updateAddExerciseFab() {
+    const fab = document.getElementById('fab-add-exercise');
+    if (!fab) return;
+    const active = document.querySelector('.card.active');
+    fab.style.display = (active && STRENGTH_CARD_TYPES.includes(active.dataset.type)) ? 'block' : 'none';
+}
+function openAddExerciseModal() {
+    const active = document.querySelector('.card.active');
+    if (!active || !STRENGTH_CARD_TYPES.includes(active.dataset.type)) return;
+    document.getElementById('add-ex-name').value = '';
+    document.getElementById('add-ex-unit').value = active.dataset.type === 'abs' ? 'reps' : 'kg';
+    document.getElementById('add-ex-sets').value = 3;
+    document.getElementById('add-ex-reps').value = 8;
+    syncAddExerciseRepsField();
+    document.getElementById('add-exercise-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('add-ex-name').focus(), 50);
+}
+function closeAddExerciseModal() {
+    document.getElementById('add-exercise-overlay').classList.remove('open');
+}
+function confirmAddExercise() {
+    const card = document.querySelector('.card.active');
+    if (!card) return;
+    const name = document.getElementById('add-ex-name').value.trim();
+    if (!name) { document.getElementById('add-ex-name').focus(); return; }
+    const unit = document.getElementById('add-ex-unit').value;
+    const sets = Math.max(1, Math.min(20, parseInt(document.getElementById('add-ex-sets').value) || 3));
+    const repsPerSet = Math.max(1, Math.min(100, parseInt(document.getElementById('add-ex-reps').value) || 8));
+    const type = card.dataset.type;
+    const item = createExerciseItemHTML(name, type + '_custom_' + Date.now(), unit, sets, repsPerSet);
+    card.querySelector('.exercise-list').appendChild(item);
+    saveCurrentWeight(item.querySelector('.weight-input'));
+    saveCurrentExerciseLayout(card);
+    closeAddExerciseModal();
+    item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    autoUploadExerciseChange();
+}
 
 // 於編輯模式下「新增動作」按鈕的實作邏輯
 function addExercise(btnElement, prefix) {
@@ -2823,7 +3203,7 @@ function addExercise(btnElement, prefix) {
     var unit = (prefix === 'abs') ? 'reps' : 'kg';
 
     // 修改處：將原本呼叫的參數加上 3 作為預設次數
-    var newItem = createExerciseItemHTML("", uniqueId, unit, 3);
+    var newItem = createExerciseItemHTML("", uniqueId, unit, 3, 8);
     container.appendChild(newItem);
 
     const newInput = newItem.querySelector('.weight-input');
@@ -2888,6 +3268,7 @@ function toggleManageMode(btnElement) {
             recordBtn.style.opacity = '1';
         } // 恢復按鈕
         saveCurrentExerciseLayout(card);
+        autoUploadExerciseChange();
     }
 }
 
@@ -2906,7 +3287,7 @@ function cancelAllEditing() {
         if (container) {
             container.innerHTML = '';
             originalList.forEach(ex => {
-                const item = createExerciseItemHTML(ex.name, ex.id, ex.unit, ex.sets || 3);
+                const item = createExerciseItemHTML(ex.name, ex.id, ex.unit, ex.sets || 3, ex.repsPerSet || 8);
                 container.appendChild(item);
             });
         }
@@ -3196,6 +3577,8 @@ function handleSwitchClick(seconds) {
 // 停止並重設計時狀態
 function resetTimer() {
     clearInterval(countdown);
+    timerPausedRemaining = 0;
+    syncTimerPauseButton();
     timerEndsAt = 0;
     timerFinishedNotified = false;
     localStorage.removeItem('gym_timer_ends_at');
@@ -3218,7 +3601,7 @@ function updateTimerDisplay(value) {
     var floatingTimer = document.getElementById('floating-timer');
     if (mainDisplay) mainDisplay.innerText = value;
     if (floatingDisplay) floatingDisplay.innerText = value;
-    if (floatingTimer) floatingTimer.classList.toggle('is-running', value !== "00:00" && timerEndsAt > Date.now());
+    if (floatingTimer) floatingTimer.classList.toggle('is-running', value !== "00:00" && (timerEndsAt > Date.now() || timerPausedRemaining > 0));
 }
 
 function previousTourStep() {
@@ -3361,7 +3744,30 @@ async function showTimerFinishedNotification() {
 }
 
 // 計時器秒數倒數驅動引擎 (採用 Date 修正法，並整合倒數 10 秒震動 3 下提示)
+function syncTimerPauseButton() {
+    const btn = document.getElementById('btn-timer-pause');
+    if (!btn) return;
+    const running = timerEndsAt > Date.now();
+    btn.disabled = !running && !timerPausedRemaining;
+    btn.innerText = timerPausedRemaining ? '繼續' : '暫停';
+}
+function toggleTimerPause() {
+    if (timerPausedRemaining) {
+        const remaining = timerPausedRemaining;
+        timerPausedRemaining = 0;
+        startTimer(remaining);
+    } else if (timerEndsAt > Date.now()) {
+        timerPausedRemaining = Math.max(1, Math.round((timerEndsAt - Date.now()) / 1000));
+        clearInterval(countdown);
+        timerEndsAt = 0;
+        localStorage.removeItem('gym_timer_ends_at');
+        syncGymTimerPush(null).catch(error => console.warn('取消背景計時通知失敗：', error));
+        updateTimerDisplay(document.getElementById('timer-display')?.innerText || '00:00');
+        syncTimerPauseButton();
+    }
+}
 function startTimer(s) {
+    timerPausedRemaining = 0;
     clearInterval(countdown);
     var display = document.querySelector('#timer-display');
     var alarm = document.getElementById('alarm-sound');
@@ -3370,6 +3776,7 @@ function startTimer(s) {
     timerEndsAt = then;
     timerFinishedNotified = false;
     localStorage.setItem('gym_timer_ends_at', String(then));
+    syncTimerPauseButton();
     syncGymTimerPush(then).catch(error => console.warn('背景計時通知設定失敗：', error));
 
     function updateDisplay() {
@@ -3382,6 +3789,7 @@ function startTimer(s) {
                 syncGymTimerPush(null).catch(error => console.warn('取消前景計時通知失敗：', error));
             }
             updateTimerDisplay("00:00");
+            syncTimerPauseButton();
             // 時間到！觸發聲音與畫面閃爍機制
             if (localStorage.getItem('cfg_sound_enable') === "true") {
                 alarm.play().catch(error => console.warn('提示音樂播放失敗：', error));
@@ -3627,6 +4035,8 @@ function saveToHistory(type, btnElement, color) {
                 var unit = unitSelect ? unitSelect.value : "kg";
                 var setsInput = item.querySelector('.sets-input');
                 var sets = setsInput ? (parseFloat(setsInput.value) || 1) : 1;
+                var repsInput = item.querySelector('.reps-input');
+                var repsPerSet = repsInput ? (parseInt(repsInput.value) || 8) : 8;
                 var unitLabel = unit === 'kg' ? 'kg' : unit === 'lbs' ? 'lbs' : '下';
 
                 details += "● " + name + ": " + weightStr + " " + unitLabel;
@@ -3634,16 +4044,16 @@ function saveToHistory(type, btnElement, color) {
                     details += " x" + sets + "組";
                 }
                 if (unit === 'kg' || unit === 'lbs') {
-                    details += "（每組8次）";
+                    details += "（每組" + repsPerSet + "次）";
                 }
                 details += "\n";
                 hasData = true;
 
                 // 運算加總：重量 * x數值
                 if (unit === 'kg') {
-                    totalWeight += weight * sets * 8;
+                    totalWeight += weight * sets * repsPerSet;
                 } else if (unit === 'lbs') {
-                    totalWeight += weight * sets * 8 * 0.45359;
+                    totalWeight += weight * sets * repsPerSet * 0.45359;
                 } // 磅轉公斤計算
                 else if (unit === 'reps') {
                     totalReps += weight * sets;
@@ -3672,7 +4082,7 @@ function saveToHistory(type, btnElement, color) {
         history[existingIndex].extendedProps.note = details;
         history[existingIndex].extendedProps.totalWeight = totalWeight;
         history[existingIndex].extendedProps.totalReps = totalReps;
-        history[existingIndex].extendedProps.repsPerSet = 8;
+        history[existingIndex].extendedProps.repsPerSet = 8; // 相容標記：totalWeight 已含每組次數，統計勿再乘
         history[existingIndex].order = orderWeight;
         var oldEvent = calendar.getEvents().find(function(e) {
             return e.startStr === dateVal && e.title === type;
@@ -3752,6 +4162,7 @@ function initTimerSettings() {
     const btnSwitch = document.getElementById('btn-switch-timer');
     if (btnRest) btnRest.innerText = "組間間隔\n" + restMin + " 分鐘";
     if (btnSwitch) btnSwitch.innerText = "動作間隔\n" + switchMin + " 分鐘";
+    if (typeof syncTimerPresetLabels === 'function') syncTimerPresetLabels();
 }
 
 // 寫入儲存使用者客製化設定的計時長度
@@ -4118,8 +4529,8 @@ function initDarkThemeSetting() {
     if (autoCheckbox) autoCheckbox.checked = isAuto;
 
     if (isAuto) {
-        // 若開啟自動切換，手動開關禁用並執行時間檢查
-        if (darkCheckbox) darkCheckbox.disabled = true;
+        // 自動切換開啟時暗黑開關仍可按；手動切換會關閉自動（手動優先）
+        if (darkCheckbox) darkCheckbox.disabled = false;
         checkAutoDarkTheme();
     } else {
         if (darkCheckbox) {
@@ -4142,9 +4553,15 @@ function isNightTimeNow() {
 // 手動觸發切換暗黑風格模式
 function toggleDarkTheme() {
     const darkCheckbox = document.getElementById('cfg-dark-enable');
-    if (!darkCheckbox || darkCheckbox.disabled) return;
+    if (!darkCheckbox) return;
 
     const isChecked = darkCheckbox.checked;
+    // 手動切換暗黑模式優先：自動關閉自動切換，開關狀態同步
+    const autoCheckbox = document.getElementById('cfg-dark-auto');
+    if (autoCheckbox && autoCheckbox.checked) {
+        autoCheckbox.checked = false;
+        localStorage.setItem('cfg_dark_auto', 'false');
+    }
     if (isChecked) {
         document.body.classList.add('dark-mode');
     } else {
@@ -4169,7 +4586,7 @@ function toggleAutoDarkTheme() {
     localStorage.setItem('cfg_dark_auto', isAutoChecked);
 
     if (isAutoChecked) {
-        if (darkCheckbox) darkCheckbox.disabled = true;
+        if (darkCheckbox) darkCheckbox.disabled = false;
         checkAutoDarkTheme();
     } else {
         if (darkCheckbox) {
@@ -4196,6 +4613,7 @@ function checkAutoDarkTheme() {
     const darkCheckbox = document.getElementById('cfg-dark-enable');
     const bodyHasDark = document.body.classList.contains('dark-mode');
     const isNight = isNightTimeNow();
+    if (darkCheckbox) { darkCheckbox.disabled = false; darkCheckbox.checked = isNight; }
 
     // 只有當「目前頁面狀態」與「時間應該呈現的狀態」不同時，才觸發切換
     if (isNight && !bodyHasDark) {
@@ -4992,5 +5410,45 @@ async function shareMonthlyTraining() {
     }
 }</script>
 
+
+    <button id="fab-add-exercise" type="button" aria-label="新增動作" onclick="openAddExerciseModal()">＋</button>
+    <div id="add-exercise-overlay" onclick="if(event.target===this)closeAddExerciseModal()">
+        <div class="add-exercise-box" role="dialog" aria-label="新增動作">
+            <h3>新增動作</h3>
+            <label for="add-ex-name">動作名稱</label>
+            <input id="add-ex-name" type="text" maxlength="30" placeholder="例如：上斜啞鈴推舉">
+            <label for="add-ex-unit">單位</label>
+            <select id="add-ex-unit" onchange="syncAddExerciseRepsField()"><option value="kg">kg</option><option value="lbs">lbs</option><option value="reps">reps</option><option value="sec">sec</option></select>
+            <div class="add-exercise-nums">
+                <div><label for="add-ex-sets">組數</label><input id="add-ex-sets" type="number" inputmode="numeric" min="1" max="20" value="3"></div>
+                <div id="add-ex-reps-field"><label for="add-ex-reps">每組次數</label><input id="add-ex-reps" type="number" inputmode="numeric" min="1" max="100" value="8"></div>
+            </div>
+            <div class="add-exercise-actions">
+                <button id="add-exercise-cancel" type="button" onclick="closeAddExerciseModal()">取消</button>
+                <button id="add-exercise-confirm" type="button" onclick="confirmAddExercise()">加入</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+/* 長動作名自動縮小該列字級：不換行、不截斷 */
+(function(){
+  function fit(){
+    document.querySelectorAll('.exercise-list .exercise-name').forEach(function(el){
+      el.style.fontSize='';
+      var box=el.parentElement; if(!box) return;
+      var avail=box.clientWidth; if(!avail) return;
+      var size=parseFloat(getComputedStyle(el).fontSize)||20;
+      var guard=0;
+      while(el.scrollWidth>avail && size>13 && guard++<24){ size-=0.5; el.style.fontSize=size+'px'; }
+    });
+  }
+  var t; function queue(){ clearTimeout(t); t=setTimeout(fit,60); }
+  window.addEventListener('resize',queue);
+  document.addEventListener('DOMContentLoaded',queue);
+  new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true});
+  queue();
+})();
+</script>
 </body>
 </html>
