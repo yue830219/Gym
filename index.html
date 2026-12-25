@@ -943,6 +943,19 @@
         /* 半窗本體（沿用 #timer-fullscreen 內部 ID，倒數邏輯不動）：只留時間大數字＋按鈕，無標題 */
         #timer-fullscreen{position:relative;inset:auto;z-index:1;touch-action:none;display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:560px;max-height:88dvh;overflow:hidden;padding:6px 20px calc(20px + env(safe-area-inset-bottom, 0px));background:var(--surface-solid);color:var(--text);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.28);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.25,1);-webkit-user-select:none;user-select:none}
         #timer-sheet-overlay.show #timer-fullscreen{transform:translateY(0)}
+        /* 側邊欄入口：滿版計時器（獨立畫面，非彈窗） */
+        #timer-sheet-overlay.fullscreen #timer-fullscreen{max-width:none;height:100dvh;max-height:100dvh;border-radius:0;padding:calc(18px + env(safe-area-inset-top, 0px)) 24px calc(28px + env(safe-area-inset-bottom, 0px));box-shadow:none}
+        #timer-sheet-overlay.fullscreen .timer-sheet-handle{display:none}
+        .timer-page-title{display:none;font-size:1.42rem;font-weight:850;line-height:1.2;white-space:nowrap}
+        #timer-sheet-overlay.fullscreen .timer-page-title{display:block}
+        #timer-sheet-overlay.fullscreen::before{display:none}
+        #timer-sheet-overlay.fullscreen #timer-fullscreen{transition:none;transform:none;background:var(--bg)}
+        #timer-sheet-overlay.fullscreen .timer-fs-main{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:28px;padding:24px 0 8px}
+        #timer-sheet-overlay.fullscreen #timer-display{font-size:clamp(5rem,23vw,8rem)}
+        #timer-sheet-overlay.fullscreen .timer-fs-presets{gap:16px}
+        #timer-sheet-overlay.fullscreen .timer-fs-preset{padding:20px 16px}
+        #timer-sheet-overlay.fullscreen .timer-fs-actions{gap:16px}
+        #timer-sheet-overlay.fullscreen .timer-fs-actions button{min-height:64px;font-size:1.15rem}
         #timer-fullscreen.dragging{transition:none}
         body.dark-mode #timer-fullscreen{background:#1C1C1E;color:#fff}
         /* 下拉把手：整條可拖，往下拉超過門檻收起 */
@@ -954,7 +967,9 @@
         #timer-fullscreen #timer-display{font-size:clamp(4.2rem,20vw,6rem);line-height:1.05;text-align:center;margin:2px 0 0;color:var(--text)}
         body.dark-mode #timer-fullscreen #timer-display{color:#fff}
         /* 組數文字不顯示（半窗只留時間與按鈕）；元素保留供既有 JS 寫入 */
-        #timer-fullscreen #set-counter{display:none}
+        .timer-display-row{position:relative;width:fit-content;margin:0 auto}
+        #timer-fullscreen #set-counter{display:none;position:absolute;left:calc(100% + 14px);bottom:-.15rem;color:#34C759;font-size:1.8rem;font-weight:800;line-height:1;text-align:center}
+        #timer-fullscreen #set-counter.show{display:block}
         /* 預設秒數精簡版：兩欄小卡，−／＋步進保留 */
         #timer-fullscreen .timer-fs-presets{max-width:none;margin:14px 0 12px;gap:10px}
         #timer-fullscreen .timer-fs-preset{padding:10px 6px;border-radius:16px;background:var(--fill);border:none;box-shadow:none}
@@ -1084,12 +1099,11 @@
     </div>
 
     <div id="timer-sheet-overlay" onclick="if(event.target===this)closeTimerSheet()">
-    <div id="timer-fullscreen" role="dialog" aria-modal="true" aria-label="計時器">
-        <div class="timer-sheet-handle" onpointerdown="startTimerSheetDrag(event)" aria-hidden="true"></div>
-        <button type="button" class="timer-fs-close" onclick="closeTimerSheet()" aria-label="關閉計時器">✕</button>
+    <div id="timer-fullscreen" role="dialog" aria-modal="true" aria-label="計時器" onpointerdown="startTimerSheetDrag(event)">
+        <div class="timer-sheet-handle" aria-hidden="true"></div>
+        <h3 class="timer-page-title" style="color:var(--primary);margin:0 0 14px;">計時器</h3>
         <div class="timer-fs-main">
-            <div id="timer-display">00:00</div>
-            <div id="set-counter"></div>
+            <div class="timer-display-row"><div id="timer-display">00:00</div><div id="set-counter"></div></div>
             <div class="timer-fs-presets">
                 <div class="timer-fs-preset">
                     <div class="timer-fs-preset-label">組間休息預設</div>
@@ -2504,10 +2518,11 @@ function handleMenuClick(action) {
 let timerSheetCloseTimeout = null;
 let timerSheetDragStartY = null;
 let timerSheetDragDeltaY = 0;
-function openTimerSheet() {
+function openTimerSheet(fullscreen) {
     const overlay = document.getElementById('timer-sheet-overlay');
     const sheet = document.getElementById('timer-fullscreen');
     if (!overlay || !sheet) return;
+    overlay.classList.toggle('fullscreen', !!fullscreen);
     syncTimerPresetLabels();
     clearTimeout(timerSheetCloseTimeout);
     sheet.style.transform = '';
@@ -2538,7 +2553,15 @@ function closeTimerSheet() {
 // 舊函式名別名（避免其他地方殘留呼叫失效）
 function openFullscreenTimer() { openTimerSheet(); }
 function closeFullscreenTimer() { closeTimerSheet(); }
-// 把手下拉收起：拖超過 80px 放開即關閉，否則彈回
+// 視窗內任何地方下拉收起：拖超過 80px 放開即關閉，否則彈回；拖動後抑制按鈕 click 避免誤觸
+let timerSheetSuppressClick = false;
+document.addEventListener('click', function(event) {
+    if (!timerSheetSuppressClick) return;
+    if (!event.target.closest || !event.target.closest('#timer-fullscreen')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    timerSheetSuppressClick = false;
+}, true);
 function startTimerSheetDrag(event) {
     const sheet = document.getElementById('timer-fullscreen');
     if (!sheet) return;
@@ -2561,6 +2584,10 @@ function endTimerSheetDrag() {
     const sheet = document.getElementById('timer-fullscreen');
     if (sheet) sheet.classList.remove('dragging');
     const shouldClose = timerSheetDragDeltaY > 80;
+    if (timerSheetDragDeltaY > 10) {
+        timerSheetSuppressClick = true;
+        setTimeout(function() { timerSheetSuppressClick = false; }, 350);
+    }
     timerSheetDragStartY = null;
     timerSheetDragDeltaY = 0;
     if (shouldClose) closeTimerSheet();
@@ -3671,13 +3698,13 @@ function startSwitchTimer() {
 // 組間休息：組數遞增並更新介面
 function handleRestClick(seconds) {
     setNum++;
-    document.getElementById('set-counter').innerText = "第 " + setNum + " 組完成 ";
+    var sc=document.getElementById('set-counter'); sc.innerText = setNum; sc.classList.add('show');
     startTimer(seconds);
 }
 // 動作間隔：重設組數
 function handleSwitchClick(seconds) {
     setNum = 0;
-    document.getElementById('set-counter').innerText = "";
+    var sc=document.getElementById('set-counter'); sc.innerText = ""; sc.classList.remove('show');
     startTimer(seconds);
 }
 
@@ -3699,7 +3726,7 @@ function resetTimer() {
     }
     updateTimerDisplay("00:00");
     setNum = 0;
-    document.getElementById('set-counter').innerText = "";
+    var sc=document.getElementById('set-counter'); sc.innerText = ""; sc.classList.remove('show');
 }
 
 function updateTimerDisplay(value) {
