@@ -888,7 +888,7 @@
         .exercise-list .exercise-item.swipeable:last-child{border-bottom:none}
         /* 第一列紅色刪除區向上延伸貼齊卡片頂部，頂部圓角跟卡片一致（卡片 overflow:hidden 裁切） */
         .exercise-list .exercise-item.swipeable:first-child{margin-top:-12px;border-radius:24px 24px 0 0}
-        .swipe-delete{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:0;border:none;background:#FF3B30;color:#fff;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;font-size:.85rem;font-weight:800;cursor:pointer;padding:0 16px 0 0;z-index:0;-webkit-tap-highlight-color:transparent}
+        .swipe-delete{visibility:hidden;position:absolute;top:0;left:0;right:0;bottom:0;border-radius:0;border:none;background:#FF3B30;color:#fff;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;font-size:.85rem;font-weight:800;cursor:pointer;padding:0 16px 0 0;z-index:0;-webkit-tap-highlight-color:transparent}
         .swipe-delete svg{width:56px;height:24px;flex:0 0 auto}.swipe-delete span{width:56px;text-align:center}
         /* 內容底色用卡片底色的不透明等值，滑動時不透出紅區、未滑時與卡片融為一體 */
         .swipe-content{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:10px;column-gap:12px;padding:15px 20px;box-sizing:border-box;background:#FCFCFD;border-radius:0;touch-action:pan-y;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -1013,6 +1013,7 @@
         body[data-font-size="large"] .stepper .step-val{width:22px}
     
         .sticky-top{position:sticky;top:calc(8px + env(safe-area-inset-top, 0px));z-index:800;background:var(--bg);margin:-8px -15px 0;padding:8px 15px 0}
+.exercise-item.swipeable:has(.swipe-active) .swipe-delete,.exercise-item.swipeable:has(.swipe-animating) .swipe-delete,.exercise-item.swipeable[data-swipe-offset]:not([data-swipe-offset="0"]) .swipe-delete{visibility:visible}
 </style>
 </head>
 <body>
