@@ -1011,7 +1011,9 @@
         body[data-font-size="large"] .stepper{grid-template-columns:minmax(0,1fr) 24px 22px 24px;font-size:.68rem;padding:5px 6px}
         body[data-font-size="large"] .stepper button{width:24px;height:24px;font-size:.95rem}
         body[data-font-size="large"] .stepper .step-val{width:22px}
-    </style>
+    
+        .sticky-top{position:sticky;top:calc(8px + env(safe-area-inset-top, 0px));z-index:800;background:var(--bg);margin:-8px -15px 0;padding:8px 15px 0}
+</style>
 </head>
 <body>
     <audio id="alarm-sound" src="music.mp3" preload="auto"></audio>
@@ -1064,6 +1066,7 @@
         </div>
     </div>
 
+    <div class="sticky-top">
     <div class="top-bar">
         <div class="menu-icon" onclick="toggleSidebar()">☰</div>
         <div class="logo-container">健身助手 Pro</div>
@@ -1145,6 +1148,7 @@
         <button class="tab-btn custom-training-tab" data-card-index="7" style="background:#7C6EE6" onclick="switchTab(7)">🏋️ <span id="custom-training-tab-label">自訂</span></button>
     </div>
     <div class="tab-divider" aria-hidden="true"></div>
+    </div>
 
     <div class="card active" id="card-chest" data-type="chest">
         <div class="card-header">
