@@ -50,7 +50,7 @@
             background: var(--bg); /* 蘋果官方標準淺灰底，最能襯托白色毛玻璃 */
             margin: 0; 
             padding: 15px;
-            padding-top: calc(8px + env(safe-area-inset-top, 0px));
+            padding-top: var(--app-header-height, calc(170px + env(safe-area-inset-top, 0px)));
             padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); 
             transition: background 0.3s, color 0.3s;
         }
@@ -1600,8 +1600,8 @@ function disableSidebarScrollLock() {
     if (!sidebarScrollLockEnabled) return;
     sidebarScrollLockEnabled = false;
     document.body.classList.remove('sidebar-locked');
-    document.documentElement.style.overflow = converterScrollLockEnabled ? 'hidden' : '';
-    document.body.style.overflow = converterScrollLockEnabled ? 'hidden' : '';
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
     document.removeEventListener('touchmove', preventSidebarScroll);
     document.removeEventListener('wheel', preventSidebarScroll, true);
     document.removeEventListener('keydown', preventSidebarScrollKeydown);
@@ -5735,6 +5735,14 @@ async function shareMonthlyTraining() {
   new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true});
   queue();
 })();
+</script>
+
+<script>
+function syncAppHeaderOffset(){var h=document.querySelector('.sticky-top');if(h)document.documentElement.style.setProperty('--app-header-height',h.offsetHeight+'px');}
+window.addEventListener('resize',syncAppHeaderOffset);
+document.addEventListener('DOMContentLoaded',syncAppHeaderOffset);
+if(window.ResizeObserver){var _h=document.querySelector('.sticky-top');if(_h)new ResizeObserver(syncAppHeaderOffset).observe(_h);}
+syncAppHeaderOffset();
 </script>
 </body>
 </html>
