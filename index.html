@@ -69,8 +69,6 @@
            ========================================================================== */
         /* 當側邊欄開啟時，鎖定底層背景不讓使用者滑動 */
         body.sidebar-locked {
-            overflow: hidden !important;
-            height: 100vh !important;
             touch-action: none !important; /* 防止 iOS 上的橡皮筋捲動效應 */
             overscroll-behavior: none !important;
         }        
@@ -1596,8 +1594,6 @@ function enableSidebarScrollLock() {
     if (sidebarScrollLockEnabled) return;
     sidebarScrollLockEnabled = true;
     document.body.classList.add('sidebar-locked');
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
     document.addEventListener('touchmove', preventSidebarScroll, { passive: false });
     document.addEventListener('wheel', preventSidebarScroll, true);
     document.addEventListener('keydown', preventSidebarScrollKeydown);
@@ -1655,8 +1651,8 @@ function disableConverterScrollLock() {
     if (!converterScrollLockEnabled) return;
     converterScrollLockEnabled = false;
     document.body.classList.remove('converter-locked');
-    document.documentElement.style.overflow = sidebarScrollLockEnabled ? 'hidden' : '';
-    document.body.style.overflow = sidebarScrollLockEnabled ? 'hidden' : '';
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
     document.removeEventListener('touchmove', preventConverterScroll);
     document.removeEventListener('wheel', preventConverterScroll);
     window.removeEventListener('scroll', keepConverterAtTop);
