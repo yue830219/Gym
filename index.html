@@ -61,7 +61,8 @@
         .logo-container { flex-grow: 1; text-align: center; font-size: 1.25rem; font-weight: 800; margin-top: -5px; color: #007AFF; line-height: 1; display: flex; align-items: center; justify-content: center; }
 
         /* 背景半透明遮罩（側邊欄或導覽觸發時使用） */
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(2px); display: none; z-index: 2500; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,.45); backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1); display: none; z-index: 2500; }
+        body.dark-mode .overlay { background: rgba(0,0,0,.55); }
         .overlay.active { display: block; }
 
         /* ==========================================================================
@@ -73,12 +74,7 @@
             overscroll-behavior: none !important;
         }        
         body.converter-locked {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100dvh;
-            overflow: hidden !important;
-            box-sizing: border-box;
+            touch-action: none !important;
             overscroll-behavior: none;
         }
         body.main-screen-locked {
@@ -748,7 +744,8 @@
         #fab-timer-shortcut.is-running{width:auto;min-width:46px;background:#5856D6;border-color:#5856D6;color:#fff}
         #fab-timer-shortcut.is-running #fab-timer-value{display:inline}
         /* 新增動作 FAB 與計時器快捷鍵只在紀錄訓練頁顯示：日曆／單位換算／ｉ珍食／系統設定等次要頁一律隱藏 */
-        body.secondary-page-active #fab-add-exercise,body.secondary-page-active #fab-timer-shortcut{display:none !important}
+        body.secondary-page-active #fab-add-exercise,body.secondary-page-active #fab-timer-shortcut:not(.is-running){display:none !important}
+        body.secondary-page-active #fab-timer-shortcut.is-running{bottom:calc(16px + env(safe-area-inset-bottom, 0px))}
 
         /* ===== 訓練項目放大＋健身 app 風美化（2026-12-20，參考 Strong/Hevy/Fitbod） ===== */
         .card{border-radius:24px;padding:20px 18px;box-shadow:0 12px 32px rgba(0,0,0,.07)}
@@ -1014,7 +1011,7 @@
         body[data-font-size="large"] .stepper button{width:24px;height:24px;font-size:.95rem}
         body[data-font-size="large"] .stepper .step-val{width:22px}
     
-        .sticky-top{position:sticky;top:0;z-index:800;background:var(--bg);margin:calc(-8px - env(safe-area-inset-top, 0px)) -15px 0;padding:calc(8px + env(safe-area-inset-top, 0px)) 15px 10px;box-shadow:0 10px 0 var(--bg)}
+        .sticky-top{position:sticky;top:0;z-index:800;background:var(--bg);margin:calc(-8px - env(safe-area-inset-top, 0px)) -15px 0;padding:calc(8px + env(safe-area-inset-top, 0px)) 15px 10px;}
 .exercise-item.swipeable:has(.swipe-active) .swipe-delete,.exercise-item.swipeable:has(.swipe-animating) .swipe-delete,.exercise-item.swipeable[data-swipe-offset]:not([data-swipe-offset="0"]) .swipe-delete{visibility:visible}
 *{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; } input,textarea,select{ -webkit-user-select:text; user-select:text; }
 </style>
@@ -1639,8 +1636,6 @@ function enableConverterScrollLock() {
     if (converterScrollLockEnabled) return;
     converterScrollLockEnabled = true;
     document.body.classList.add('converter-locked');
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
     document.addEventListener('touchmove', preventConverterScroll, { passive: false });
     document.addEventListener('wheel', preventConverterScroll, { passive: false });
     window.addEventListener('scroll', keepConverterAtTop, { passive: true });
@@ -1651,8 +1646,6 @@ function disableConverterScrollLock() {
     if (!converterScrollLockEnabled) return;
     converterScrollLockEnabled = false;
     document.body.classList.remove('converter-locked');
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
     document.removeEventListener('touchmove', preventConverterScroll);
     document.removeEventListener('wheel', preventConverterScroll);
     window.removeEventListener('scroll', keepConverterAtTop);
@@ -2499,7 +2492,7 @@ function handleMenuClick(action) {
 
         if (action === 'converter') {
             document.getElementById('card-converter').classList.add('active');
-            document.getElementById('input-lbs').focus();
+            
         } else if (action === 'calendar') {
             document.getElementById('card-calendar').classList.add('active');
             setTimeout(() => {
@@ -3306,7 +3299,7 @@ function updateAddExerciseFab() {
     const active = document.querySelector('.card.active');
     const show = !!(active && STRENGTH_CARD_TYPES.includes(active.dataset.type));
     if (fab) fab.style.display = show ? 'block' : 'none';
-    if (timerFab) timerFab.style.display = (show && getAppSettings().showTimerFab) ? 'flex' : 'none';
+    if (timerFab) timerFab.style.display = ((show && getAppSettings().showTimerFab) || timerFab.classList.contains('is-running')) ? 'flex' : 'none';
 }
 function openAddExerciseModal() {
     const active = document.querySelector('.card.active');
