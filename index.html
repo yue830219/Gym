@@ -931,7 +931,7 @@
         /* 半窗遮罩：背景霧化＋半透明暗色，背景不可點、不可捲；點背景收起，計時繼續。
            blur 放在 ::before 且半徑靜態不動，開關只淡入/淡出 opacity，避免每幀重算模糊造成卡頓；
            關閉動畫結束後 overlay 回到 display:none，遮罩完全移除、不影響左滑刪除 */
-        #timer-sheet-overlay{position:fixed;inset:0;z-index:3200;display:none;align-items:flex-end;justify-content:center;background:transparent;touch-action:none;overscroll-behavior:contain}
+        #timer-sheet-overlay{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;background:transparent;touch-action:none;overscroll-behavior:contain}
         #timer-sheet-overlay::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);opacity:0;transition:opacity .28s ease;pointer-events:none}
         body.dark-mode #timer-sheet-overlay::before{background:rgba(0,0,0,.55)}
         #timer-sheet-overlay.open{display:flex}
@@ -940,6 +940,8 @@
         body.timer-sheet-locked,body.unit-menu-open{overflow:hidden !important;overscroll-behavior:none}
         /* 左滑刪除復原提示 z-index 高於半窗，半窗開啟時先藏起來免得浮在霧化層上又能點 */
         body.timer-sheet-locked #swipe-undo-toast{display:none !important}
+        /* 計時器半窗開啟時懸浮在最上層：藏起右下懸浮鬧鐘與＋，免得擋住半窗按鈕 */
+        body.timer-sheet-locked #fab-timer-shortcut,body.timer-sheet-locked #fab-add-exercise{display:none !important}
         /* 半窗本體（沿用 #timer-fullscreen 內部 ID，倒數邏輯不動）：只留時間大數字＋按鈕，無標題 */
         #timer-fullscreen{position:relative;inset:auto;z-index:1;touch-action:none;display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:560px;max-height:88dvh;overflow:hidden;padding:6px 20px calc(20px + env(safe-area-inset-bottom, 0px));background:var(--surface-solid);color:var(--text);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.28);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.25,1);-webkit-user-select:none;user-select:none}
         #timer-sheet-overlay.show #timer-fullscreen{transform:translateY(0)}
@@ -1012,8 +1014,9 @@
         body[data-font-size="large"] .stepper button{width:24px;height:24px;font-size:.95rem}
         body[data-font-size="large"] .stepper .step-val{width:22px}
     
-        .sticky-top{position:sticky;top:calc(8px + env(safe-area-inset-top, 0px));z-index:800;background:var(--bg);margin:-8px -15px 0;padding:8px 15px 0}
+        .sticky-top{position:sticky;top:0;z-index:800;background:var(--bg);margin:-8px -15px 0;padding:calc(8px + env(safe-area-inset-top, 0px)) 15px 10px;box-shadow:0 10px 0 var(--bg)}
 .exercise-item.swipeable:has(.swipe-active) .swipe-delete,.exercise-item.swipeable:has(.swipe-animating) .swipe-delete,.exercise-item.swipeable[data-swipe-offset]:not([data-swipe-offset="0"]) .swipe-delete{visibility:visible}
+*{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; } input,textarea,select{ -webkit-user-select:text; user-select:text; }
 </style>
 </head>
 <body>
