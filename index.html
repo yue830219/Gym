@@ -50,7 +50,7 @@
             background: var(--bg); /* 蘋果官方標準淺灰底，最能襯托白色毛玻璃 */
             margin: 0; 
             padding: 15px;
-            padding-top: var(--app-header-height, calc(170px + env(safe-area-inset-top, 0px)));
+            padding-top: 0; /* 標題列改 fixed 後，下方內容留位由檔尾 body{padding-top:var(--app-header-height)} 承擔（JS 量測標題列高度寫入），此處先歸零避免重複計算 */
             padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); 
             transition: background 0.3s, color 0.3s;
         }
@@ -60,7 +60,10 @@
         .menu-icon { font-size: 40px; cursor: pointer; width: 45px; text-align: center; margin-left: -7px; margin-top: -15px; color: #1c1c1e; user-select: none; }
         .logo-container { flex-grow: 1; text-align: center; font-size: 1.25rem; font-weight: 800; margin-top: -5px; color: #007AFF; line-height: 1; display: flex; align-items: center; justify-content: center; }
 
-        /* 背景半透明遮罩（側邊欄或導覽觸發時使用） */
+        /* 背景半透明遮罩（側邊欄或導覽觸發時使用）
+           2026-12-28 使用者定案：毛玻璃與計時器半窗遮罩（#timer-sheet-overlay::before）
+           完全一致——淺色 rgba(0,0,0,.45)、深色 rgba(0,0,0,.55)，
+           blur(10px) saturate(1.1)。改計時器遮罩時這裡要同步。 */
         .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,.45); backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1); display: none; z-index: 2500; }
         body.dark-mode .overlay { background: rgba(0,0,0,.55); }
         .overlay.active { display: block; }
@@ -68,14 +71,30 @@
         /* ==========================================================================
            2. 側邊欄與選單 (Sidebar & Tabs)
            ========================================================================== */
-        /* 當側邊欄開啟時，鎖定底層背景不讓使用者滑動 */
+        /* 當側邊欄開啟時，鎖定底層背景不讓使用者滑動。
+           2026-12-28 標題下移修正：原本這裡用 overflow:hidden + height:100vh 鎖捲動，
+           加上 JS 對 html/body 設 inline overflow:hidden。iOS（主畫面 PWA、black-translucent）
+           在切換這組版面屬性時會重新排版，把整個主畫面往下推約一段 safe-area 高度，
+           中間標題、日期、分頁、動作清單全部一起下移，只有 position:fixed 的
+           右下「＋」與計時膠囊不動（使用者截圖量到下移約 56pt）。
+           改為只用不影響版面的鎖定：touch-action/overscroll-behavior，
+           再加上 JS 的 touchmove/wheel/keydown preventDefault，捲動照樣鎖得住，
+           但不觸發重新排版，標題位置不動。切勿把 overflow/height 加回來。 */
         body.sidebar-locked {
             touch-action: none !important; /* 防止 iOS 上的橡皮筋捲動效應 */
             overscroll-behavior: none !important;
-        }        
+        }
+        /* 訓練日曆／單位換算／ｉ珍食的捲動鎖定（2026-12-28 各分頁頂部修正）：
+           原本用 position:fixed + inset:0 + height:100dvh + overflow:hidden，
+           加上 JS 對 html/body 設 inline overflow:hidden，與側邊欄標題下移同一根因——
+           iOS（主畫面 PWA、black-translucent）切換這組版面屬性時重新排版，
+           固定標題列被往下推約一段 safe-area（標題沒跟主頁一樣在最上方），
+           卡片上方又被固定區蓋住，頁標題（訓練日曆／單位換算／ｉ珍食獵人）
+           整個被切掉、卡片上緣變平角。改為只用不影響版面的鎖定：
+           overscroll-behavior 加上 JS 的 touchmove/wheel/keydown preventDefault
+           （ｉ珍食結果清單仍可在區塊內捲）。切勿把 position/overflow/height 加回來。 */
         body.converter-locked {
-            touch-action: none !important;
-            overscroll-behavior: none;
+            overscroll-behavior: none !important;
         }
         body.main-screen-locked {
             height: auto;
@@ -236,7 +255,6 @@
         #timer-fullscreen.open { display:flex; }
         .timer-fs-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
         .timer-fs-title { font-size:1.25rem; font-weight:800; color:var(--primary); margin:0; }
-        .timer-fs-close { border:none; background:rgba(120,120,128,.16); color:inherit; width:44px; height:44px; border-radius:50%; font-size:1.3rem; cursor:pointer; flex:0 0 auto; }
         .timer-fs-main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:0; width:100%; }
         #timer-fullscreen #timer-display { font-size:clamp(5.5rem, 26vw, 11rem); text-align:center; margin:0; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
         #timer-fullscreen #set-counter { text-align:center; min-height:1.6em; font-size:1.35rem; margin-top:8px; }
@@ -605,17 +623,27 @@
 
         /* ==========================================================================
            12. 禁用全域文字選取與 iOS 長按提示（模擬原生 App 體驗）
+           長按複製選單、選取文字、放大鏡、拖曳圖片、點按灰色閃爍全部禁用。
+           必須套用到每個元素（只寫 body 在 iOS 上仍可能被長按選到文字）。
         ========================================================================== */
-        body {
+        *, *::before, *::after {
             -webkit-touch-callout: none; /* 禁用 iOS 長按連結或圖片時跳出的選單 */
             -webkit-user-select: none;   /* Safari */
             -moz-user-select: none;      /* Firefox */
             -ms-user-select: none;       /* IE / Edge */
             user-select: none;           /* 標準瀏覽器 */
+            -webkit-user-drag: none;     /* 禁用拖曳圖片/文字 */
+            -webkit-tap-highlight-color: transparent; /* 禁用點按時的灰色閃爍 */
+        }
+
+        /* 禁用雙擊放大（與既有的 pan-y / none 手勢設定取交集，不影響左滑刪除等手勢） */
+        body {
+            touch-action: manipulation;
         }
 
         /* ⚠️ 非常重要：必須允許輸入框、文字區域能夠正常選取文字，否則無法輸入重量！ */
         input, textarea {
+            -webkit-touch-callout: default;
             -webkit-user-select: text !important;
             user-select: text !important;
         }
@@ -666,7 +694,7 @@
         .sidebar-header{font-size:var(--fs-title);font-weight:800;color:var(--primary);border-bottom-color:var(--border)}
         .sidebar-item{font-size:var(--fs-body);font-weight:600;color:var(--text);padding:19px 24px;gap:14px}
         .sidebar-item:active{background:var(--primary-soft);color:var(--primary)}
-        .sidebar{background:var(--surface-solid);border-right:1px solid var(--border);box-shadow:var(--shadow-float)}
+        .sidebar{background:rgba(255,255,255,.82);border-right:1px solid var(--border);box-shadow:var(--shadow-float)}
         .tab-btn{border-radius:var(--radius-m);font-size:.9rem;font-weight:700;padding:11px 5px}
         .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);box-shadow:var(--shadow);padding:18px}
         .exercise-item{padding:11px 0;border-bottom:1px solid var(--border)}
@@ -705,9 +733,7 @@
             --surface:rgba(44,44,46,.78);--surface-solid:#1C1C1E;--border:rgba(255,255,255,.12);
             --fill:rgba(120,120,128,.28);--primary-soft:rgba(48,148,255,.18);
             --shadow:0 8px 28px rgba(0,0,0,.35);--shadow-float:0 10px 28px rgba(0,0,0,.45)}
-        body.dark-mode .sidebar{background:rgba(16,16,18,.92);backdrop-filter:blur(28px) saturate(1.2);-webkit-backdrop-filter:blur(28px) saturate(1.2)}
-        .sidebar{padding-top:calc(8px + env(safe-area-inset-top, 0px))}
-        .sidebar-header{padding-top:8px}
+        body.dark-mode .sidebar{background:rgba(28,28,30,.88)}
         body.dark-mode .sidebar-item{color:var(--text)}
         body.dark-mode .sidebar-item:active{background:var(--primary-soft);color:#3094FF}
         body.dark-mode .card{background:var(--surface);border-color:var(--border)}
@@ -743,9 +769,9 @@
         #fab-timer-value{display:none}
         #fab-timer-shortcut.is-running{width:auto;min-width:46px;background:#5856D6;border-color:#5856D6;color:#fff}
         #fab-timer-shortcut.is-running #fab-timer-value{display:inline}
-        /* 新增動作 FAB 與計時器快捷鍵只在紀錄訓練頁顯示：日曆／單位換算／ｉ珍食／系統設定等次要頁一律隱藏 */
-        body.secondary-page-active #fab-add-exercise,body.secondary-page-active #fab-timer-shortcut:not(.is-running){display:none !important}
-        body.secondary-page-active #fab-timer-shortcut.is-running{bottom:calc(16px + env(safe-area-inset-bottom, 0px))}
+        /* 新增動作 FAB 只在紀錄訓練頁顯示；計時器快捷鍵沒計時時同樣只在紀錄訓練頁，
+           計時中則各分頁都顯示（2026-12-28 使用者追加，顯示邏輯見 updateAddExerciseFab） */
+        body.secondary-page-active #fab-add-exercise{display:none !important}
 
         /* ===== 訓練項目放大＋健身 app 風美化（2026-12-20，參考 Strong/Hevy/Fitbod） ===== */
         .card{border-radius:24px;padding:20px 18px;box-shadow:0 12px 32px rgba(0,0,0,.07)}
@@ -881,11 +907,15 @@
         .card{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
         /* 恢復連續卡片列（不要獨立圓角矩形）：列與列以分隔線相連、無間距卡片化；
            列左右貼齊卡片邊緣（負邊距抵銷卡片 padding），內容內距補回，內容位置與原本一致 */
-        .exercise-list .exercise-item.swipeable{position:relative;overflow:hidden;padding:0 !important;margin:0 -18px;border:none;border-bottom:1px solid var(--border);border-radius:0;background:transparent;touch-action:pan-y;contain:layout paint}
+        /* 列底色與內容層同色：鍵盤彈出快速捲動時內容層重繪慢一拍，露出的也是同色、不透紅 */
+        .exercise-list .exercise-item.swipeable{position:relative;overflow:hidden;padding:0 !important;margin:0 -18px;border:none;border-bottom:1px solid var(--border);border-radius:0;background:#FCFCFD;touch-action:pan-y;contain:layout paint}
         .exercise-list .exercise-item.swipeable:last-child{border-bottom:none}
         /* 第一列紅色刪除區向上延伸貼齊卡片頂部，頂部圓角跟卡片一致（卡片 overflow:hidden 裁切） */
         .exercise-list .exercise-item.swipeable:first-child{margin-top:-12px;border-radius:24px 24px 0 0}
-        .swipe-delete{visibility:hidden;position:absolute;top:0;left:0;right:0;bottom:0;border-radius:0;border:none;background:#FF3B30;color:#fff;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;font-size:.85rem;font-weight:800;cursor:pointer;padding:0 16px 0 0;z-index:0;-webkit-tap-highlight-color:transparent}
+        /* 刪除區平常不繪製（visibility:hidden）、真的左滑露出時才顯示：
+           否則它整片鋪在內容層底下，點輸入框叫鍵盤、iOS 快速捲動時內容層慢一拍，紅色會整片閃出來 */
+        .swipe-delete{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:0;border:none;background:#FF3B30;color:#fff;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;font-size:.85rem;font-weight:800;cursor:pointer;padding:0 16px 0 0;z-index:0;-webkit-tap-highlight-color:transparent;visibility:hidden}
+        .exercise-item.swipeable.swipe-revealed .swipe-delete{visibility:visible}
         .swipe-delete svg{width:56px;height:24px;flex:0 0 auto}.swipe-delete span{width:56px;text-align:center}
         /* 內容底色用卡片底色的不透明等值，滑動時不透出紅區、未滑時與卡片融為一體 */
         .swipe-content{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:10px;column-gap:12px;padding:15px 20px;box-sizing:border-box;background:#FCFCFD;border-radius:0;touch-action:pan-y;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -895,6 +925,7 @@
         .swipe-content.swipe-active *,.swipe-content.swipe-animating *{transition:none !important;box-shadow:none !important}
         .swipe-content .weight-input,.swipe-content .stepper button{touch-action:pan-y}
         body.dark-mode .swipe-content{background:#222224}
+        body.dark-mode .exercise-list .exercise-item.swipeable{background:#222224}
         /* 有氧／HIIT 一併恢復原本連續列樣式（分隔線、無獨立卡片底） */
         .swipe-content>div:first-child{flex:1 1 auto;min-width:0}
         .swipe-content.swipe-animating{transition:transform .25s cubic-bezier(.2,.8,.25,1);will-change:transform}.swipe-content.swipe-active{will-change:transform}
@@ -937,8 +968,9 @@
         body.timer-sheet-locked,body.unit-menu-open{overflow:hidden !important;overscroll-behavior:none}
         /* 左滑刪除復原提示 z-index 高於半窗，半窗開啟時先藏起來免得浮在霧化層上又能點 */
         body.timer-sheet-locked #swipe-undo-toast{display:none !important}
-        /* 計時器半窗開啟時懸浮在最上層：藏起右下懸浮鬧鐘與＋，免得擋住半窗按鈕 */
-        body.timer-sheet-locked #fab-timer-shortcut,body.timer-sheet-locked #fab-add-exercise{display:none !important}
+        /* 計時器半窗懸浮在最上層：開啟期間藏起右下「＋」與懸浮時間膠囊，
+           免得浮在半窗上擋住「動作間隔／重設」按鈕；收起後自動恢復顯示 */
+        body.timer-sheet-locked #fab-add-exercise,body.timer-sheet-locked #fab-timer-shortcut{display:none !important}
         /* 半窗本體（沿用 #timer-fullscreen 內部 ID，倒數邏輯不動）：只留時間大數字＋按鈕，無標題 */
         #timer-fullscreen{position:relative;inset:auto;z-index:1;touch-action:none;display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:560px;max-height:88dvh;overflow:hidden;padding:6px 20px calc(20px + env(safe-area-inset-bottom, 0px));background:var(--surface-solid);color:var(--text);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.28);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.25,1);-webkit-user-select:none;user-select:none}
         #timer-sheet-overlay.show #timer-fullscreen{transform:translateY(0)}
@@ -961,7 +993,6 @@
         .timer-sheet-handle{flex:0 0 auto;display:flex;align-items:center;justify-content:center;height:30px;margin:0 -20px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
         .timer-sheet-handle::before{content:"";width:40px;height:5px;border-radius:999px;background:rgba(120,120,128,.45)}
         .timer-sheet-handle:active{cursor:grabbing}
-        #timer-fullscreen .timer-fs-close{position:absolute;top:34px;right:16px;width:36px;height:36px;font-size:1.05rem;background:var(--fill);color:var(--text-2)}
         #timer-fullscreen .timer-fs-main{flex:0 1 auto;justify-content:flex-start}
         #timer-fullscreen #timer-display{font-size:clamp(4.2rem,20vw,6rem);line-height:1.05;text-align:center;margin:2px 0 0;color:var(--text)}
         body.dark-mode #timer-fullscreen #timer-display{color:#fff}
@@ -1010,11 +1041,87 @@
         body[data-font-size="large"] .stepper{grid-template-columns:minmax(0,1fr) 24px 22px 24px;font-size:.68rem;padding:5px 6px}
         body[data-font-size="large"] .stepper button{width:24px;height:24px;font-size:.95rem}
         body[data-font-size="large"] .stepper .step-val{width:22px}
-    
-        .sticky-top{position:sticky;top:0;z-index:800;background:var(--bg);margin:calc(-8px - env(safe-area-inset-top, 0px)) -15px 0;padding:calc(8px + env(safe-area-inset-top, 0px)) 15px 10px;}
-.exercise-item.swipeable:has(.swipe-active) .swipe-delete,.exercise-item.swipeable:has(.swipe-animating) .swipe-delete,.exercise-item.swipeable[data-swipe-offset]:not([data-swipe-offset="0"]) .swipe-delete{visibility:visible}
-*{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; } input,textarea,select{ -webkit-user-select:text; user-select:text; }
-</style>
+
+        /* ===== 上半部固定（2026-12-26）：標題列＋紀錄訓練/日期＋部位分頁固定在頂部，
+           下方動作清單捲動時不跟著捲走；次要頁隱藏標題/分頁時自動變矮，
+           底色用頁面底色，捲動內容從下方滑過不透出。
+           2026-12-28 各分頁標題上下移動修正：標題列由 sticky 改為 fixed。
+           sticky 在 iOS（主畫面 PWA、black-translucent）只要 html/body 被加上
+           overflow:hidden（捲動鎖定、載入/導覽/計時半窗等），黏住位置就會被
+           往下推約一段 safe-area 高度；切換分頁時鎖定狀態不同，中間標題
+           「健身助手 Pro」就一頁高、一頁低、切來切去上下跳（position:fixed 的
+           右下「＋」與計時膠囊從來不動，就是這個差別）。fixed 直接釘在
+           畫面最頂端（top:0），與文件捲動、overflow 鎖定、各頁內容高度
+           完全無關，所有分頁標題永遠同一高度。
+           fixed 不佔文件版面，下方內容改由 body padding-top 留位：
+           --app-header-height 由 JS 量測標題列實際高度寫入
+           （syncAppHeaderOffset＋ResizeObserver，主頁/次要頁/字體大小
+           改變時自動更新），卡片上緣仍貼齊標題列下緣、間距與原版一致。
+           上方間距由標題列 padding-top（8px + safe-area）承擔，
+           整塊上半部（含 safe-area）都是不透明底色，內容無處穿透。 */
+        html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 11rem)}
+        body{padding-top:var(--app-header-height,calc(env(safe-area-inset-top,0px) + 10.5rem))}
+        .app-fixed-header{position:fixed;top:0;left:0;right:0;z-index:800;margin:0;padding:calc(8px + env(safe-area-inset-top,0px)) 15px 10px;background-color:var(--bg);isolation:isolate;box-sizing:border-box}
+        /* 分隔線下 10px 間距改由固定區 padding 承擔，底色蓋滿、內容不從間距透出，總間距不變 */
+        .app-fixed-header .tab-divider{margin-bottom:0}
+
+        /* ===== 側邊欄上方透色修正（2026-12-28） =====
+           側邊欄原本半透明（深色 rgba(28,28,30,.88)）＋ backdrop blur(20px)，
+           後方主畫面的白色大標題會糊透進來，標題區上方變成一塊灰色漸層，
+           與下方選單區顏色不一致。使用者定案改成更深的毛玻璃（不要全不透明）：
+           深色底加深到 rgba(20,20,22,.93)、模糊加大到 24px，保留毛玻璃透感，
+           但後方白色標題不再明顯透出、上下顏色一致；淺色同步加深不透明度。 */
+        .sidebar{background:rgba(248,248,250,.90);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2)}
+        body.dark-mode .sidebar{background:rgba(20,20,22,.93)}
+
+        /* ===== 各分頁頂部對齊（2026-12-28） =====
+           次要頁與主頁共用同一條固定標題列（.app-fixed-header），標題位置本來一致；
+           先前日曆／換算／ｉ珍食被 converter-locked 的版面屬性推低（已改事件鎖定）。
+           這裡再把各分頁卡片上緣間距統一：卡片 padding-top 一律 12px
+           （日曆原 16px、ｉ珍食原 14px、換算／設定 12px），
+           頁標題在卡片內的高度各頁一致、卡片圓角上緣完整露出；
+           ｉ珍食標題行高與其他頁標題（1.2）統一。
+           計時器滿版頁標題上距改與主頁標題列文字同高（原 18px 低一截）。 */
+        #card-calendar,#card-food-hunter{padding-top:12px}
+        .food-hunter-header h2{line-height:1.2}
+        #timer-sheet-overlay.fullscreen #timer-fullscreen{padding-top:calc(14px + env(safe-area-inset-top, 0px))}
+
+        /* ===== 計時中懸浮膠囊各分頁顯示（2026-12-28 使用者追加） =====
+           計時中切到日曆／單位換算／ｉ珍食／系統設定等次要頁，膠囊仍顯示剩餘時間；
+           那些頁沒有「＋」FAB，膠囊由「＋」上方（bottom:80px）降到貼右下
+           （與「＋」同位置 right:16px / bottom:16px + safe-area）。
+           沒計時時維持原行為：次要頁不顯示。計時器半窗開啟時仍由
+           body.timer-sheet-locked 規則藏起，不浮在半窗上。 */
+        #fab-timer-shortcut.fab-timer-low{bottom:calc(16px + env(safe-area-inset-bottom, 0px))}
+
+        /* ===== 標題列鎖死・整頁不捲（2026-12-29 使用者影片回報：
+           「上方標題還是可以往下滑，整個畫面被拖下去露出黑邊」） =====
+           上一版只加 overscroll-behavior:none＋JS 攔 touchmove 不夠：
+           iOS Safari 不靠 overscroll-behavior 關主畫面回彈，且手勢一開始
+           是原生捲動（touch-action:pan-y/manipulation），手指把清單滑回
+           頂端後同一手勢繼續往下拉，橡皮筋回彈就把整個畫面連 fixed
+           標題列一起拖下去，事後 preventDefault 擋不住已啟動的捲動。
+           根治改結構：文件本身永遠不捲——html/body 從首次繪製就
+           position:fixed＋overflow:hidden 鎖滿畫面（常駐套用、永不切換，
+           不會像過去開關 overflow/height 鎖定那樣觸發 iOS 重新排版
+           把標題推低一段 safe-area，見上方 sidebar-locked 註解）；
+           只有標題列下方的 #app-scroll 捲動區能捲，標題列在捲動區
+           外面，物理上不可能被拖動，也不會露出黑邊。捲動區底色與
+           頁面一致，清單在頂端回彈時露出的也是頁面底色。
+           原 body 的 padding（標題留位＋左右 15px＋底部 safe-area）
+           全部移到 #app-scroll，間距與原版一致；切頁回頂、換算頁
+           鎖定等 JS 改操作 #app-scroll（scrollAppToTop）。 */
+        html{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+        html:has(body.dark-mode){background:#000} /* 深色時畫布同色，任何邊緣都不露白/黑邊 */
+        body{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;margin:0;padding:0;overflow:hidden;overscroll-behavior:none}
+        /* 蓋掉舊鎖定 class 的 height/overflow/padding，避免次要頁
+           （main-screen-locked 移除後只剩 scroll-locked 的 height:auto）
+           把 body 高度縮掉、捲動區跟著塌陷。 */
+        body.main-screen-locked,body.scroll-locked{height:100%;height:100dvh;overflow:hidden;padding:0}
+        body.tour-locked,body.loading-locked{height:100%!important;height:100dvh!important}
+        #app-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:none;touch-action:pan-y;background:var(--bg);box-sizing:border-box;padding:var(--app-header-height,calc(env(safe-area-inset-top,0px) + 10.5rem)) 15px calc(16px + env(safe-area-inset-bottom,0px));scrollbar-width:none;-ms-overflow-style:none}
+        #app-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+    </style>
 </head>
 <body>
     <audio id="alarm-sound" src="music.mp3" preload="auto"></audio>
@@ -1067,12 +1174,33 @@
         </div>
     </div>
 
-    <div class="sticky-top">
+    <div class="app-fixed-header">
     <div class="top-bar">
         <div class="menu-icon" onclick="toggleSidebar()">☰</div>
         <div class="logo-container">健身助手 Pro</div>
         <div style="width: 45px;"></div> </div>
     
+    <div id="main-title" style="margin: 0 0 10px 0;">
+        <div class="training-title-row">
+            <h3 style="color:var(--primary); margin:0;">紀錄訓練</h3>
+            <div class="training-title-controls">
+                <input id="training-title-date" type="date" class="date-input training-title-date" onchange="syncDate(this)" aria-label="訓練日期">
+            </div>
+        </div>
+    </div>
+    <div class="tab-menu">
+        <button class="tab-btn active" data-card-index="0" style="background:var(--chest)" onclick="switchTab(0)">🔥 練胸</button>
+        <button class="tab-btn" data-card-index="1" style="background:var(--shoulder)" onclick="switchTab(1)">⚡ 練肩</button>
+        <button class="tab-btn" data-card-index="3" style="background:var(--abs)" onclick="switchTab(3)">🍫 練腹</button>
+        <button class="tab-btn" data-card-index="4" style="background:var(--leg-strength)" onclick="switchTab(4)">🦵 練腿</button>
+        <button class="tab-btn" data-card-index="2" style="background:var(--arm)" onclick="switchTab(2)">💪 練臂</button>
+        <button class="tab-btn" data-card-index="5" style="background:var(--leg)" onclick="switchTab(5)">🏃 有氧</button>
+        <button class="tab-btn" data-card-index="6" style="background:var(--hiit)" onclick="switchTab(6)">⏱️ HIIT</button>
+        <button class="tab-btn custom-training-tab" data-card-index="7" style="background:#7C6EE6" onclick="switchTab(7)">🏋️ <span id="custom-training-tab-label">自訂</span></button>
+    </div>
+    <div class="tab-divider" aria-hidden="true"></div>
+    </div>
+
     <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header" onclick="handleMenuClick('add')">健身助手 Pro</div>
@@ -1130,27 +1258,9 @@
     </div>
     </div>
 
-    <div id="main-title" style="margin: 0 0 10px 0;">
-        <div class="training-title-row">
-            <h3 style="color:var(--primary); margin:0;">紀錄訓練</h3>
-            <div class="training-title-controls">
-                <input id="training-title-date" type="date" class="date-input training-title-date" onchange="syncDate(this)" aria-label="訓練日期">
-            </div>
-        </div>
-    </div>
-    <div class="tab-menu">
-        <button class="tab-btn active" data-card-index="0" style="background:var(--chest)" onclick="switchTab(0)">🔥 練胸</button>
-        <button class="tab-btn" data-card-index="1" style="background:var(--shoulder)" onclick="switchTab(1)">⚡ 練肩</button>
-        <button class="tab-btn" data-card-index="3" style="background:var(--abs)" onclick="switchTab(3)">🍫 練腹</button>
-        <button class="tab-btn" data-card-index="4" style="background:var(--leg-strength)" onclick="switchTab(4)">🦵 練腿</button>
-        <button class="tab-btn" data-card-index="2" style="background:var(--arm)" onclick="switchTab(2)">💪 練臂</button>
-        <button class="tab-btn" data-card-index="5" style="background:var(--leg)" onclick="switchTab(5)">🏃 有氧</button>
-        <button class="tab-btn" data-card-index="6" style="background:var(--hiit)" onclick="switchTab(6)">⏱️ HIIT</button>
-        <button class="tab-btn custom-training-tab" data-card-index="7" style="background:#7C6EE6" onclick="switchTab(7)">🏋️ <span id="custom-training-tab-label">自訂</span></button>
-    </div>
-    <div class="tab-divider" aria-hidden="true"></div>
-    </div>
 
+    <!-- 唯一捲動區：標題列在區外鎖死，清單只在標題下方捲（見上方 CSS 註解） -->
+    <div id="app-scroll">
     <div class="card active" id="card-chest" data-type="chest">
         <div class="card-header">
             <h3 style="color:var(--chest);margin:0;">練胸內容</h3>
@@ -1379,6 +1489,8 @@
         </div>
     </div>
 
+    </div><!-- /#app-scroll -->
+
     <div id="delete-modal">
         <div class="modal-content">
             <h3 id="modal-title" style="margin:0; color:#1c1c1e;">提示</h3>
@@ -1587,10 +1699,96 @@ function preventSidebarScrollKeydown(event) {
     }
 }
 
+/* 標題列 fixed 後的內容留位同步（2026-12-28 各分頁標題上下移動修正）：
+   量測標題列實際高度寫入 --app-header-height，body padding-top 據此留位，
+   卡片上緣貼齊標題列下緣。主頁（標題＋紀錄訓練＋部位分頁）與次要頁
+   （只有標題列）高度不同、字體大小設定也會改變高度，ResizeObserver
+   會在高度變化時自動重算；切頁時另外同步呼叫一次，避免等下一幀才修正。 */
+/* 唯一捲動區（標題列鎖死改版）：文件不捲、只有 #app-scroll 捲，
+   所有「回頂／保持位置」都改操作它，window.scrollTo 只作保險。 */
+function appScrollElement() {
+    return document.getElementById('app-scroll');
+}
+function scrollAppToTop() {
+    const scroller = appScrollElement();
+    if (scroller) scroller.scrollTop = 0;
+    window.scrollTo(0, 0);
+}
+
+function syncAppHeaderOffset() {
+    const header = document.querySelector('.app-fixed-header');
+    if (!header) return;
+    const height = header.offsetHeight;
+    if (height > 0) document.documentElement.style.setProperty('--app-header-height', height + 'px');
+}
+
+/* 清掉殘留在 html/body 上的 inline 捲動鎖定（2026-12-28）：
+   過去側邊欄收合時曾依 converter 鎖定狀態把 html/body 設 overflow:hidden，
+   且離開該頁後沒清掉，iOS 就把標題列往下推約一段 safe-area，
+   造成日曆正常、單位換算/ｉ珍食/設定標題偏下，切來切去上下移動。
+   現在鎖定全改事件攔截、不碰 overflow；切頁與收合側邊欄時再主動清一次，
+   保證任何路徑都不會留下 overflow/height 殘留。計時半窗、導覽、載入畫面
+   的鎖定走 body class（!important），不受這裡清除 inline 樣式影響。 */
+function clearPageScrollLockStyles() {
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+    document.body.style.height = '';
+}
+
+syncAppHeaderOffset();
+if (window.ResizeObserver) {
+    const appHeaderEl = document.querySelector('.app-fixed-header');
+    if (appHeaderEl) new ResizeObserver(syncAppHeaderOffset).observe(appHeaderEl);
+}
+window.addEventListener('resize', syncAppHeaderOffset);
+window.addEventListener('orientationchange', syncAppHeaderOffset);
+
+/* 標題列鎖死（2026-12-29 影片回報後改版）：文件已不捲、只有
+   #app-scroll 捲，標題列在捲動區外不可能被拖動（見 CSS 註解）。
+   這裡再攔 touchmove 作第二道：手指往下拖且捲動區與所有可捲祖先
+   都已在頂端（或往上拖且都已到底）時 preventDefault，連清單本身
+   的回彈也不啟動。區塊內可捲清單（ｉ珍食結果等）只要自己還捲得動
+   就放行；輸入框/滑桿不攔；計時半窗下拉收起走 pointer 事件
+   ＋touch-action:none，不受影響。分頁列 touchmove 已 stopPropagation。 */
+let pageOverscrollLastY = null;
+function pageOverscrollCanScroll(target, deltaY) {
+    const scroller = appScrollElement();
+    if (scroller && target instanceof Element && scroller.contains(target)) {
+        if (deltaY > 0 && scroller.scrollTop > 0) return true;
+        if (deltaY < 0 && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1) return true;
+    }
+    let node = target instanceof Element ? target : null;
+    while (node && node !== document.body) {
+        const overflowY = window.getComputedStyle(node).overflowY;
+        if (/(auto|scroll)/.test(overflowY) && node.scrollHeight > node.clientHeight) {
+            if (deltaY > 0 && node.scrollTop > 0) return true;
+            if (deltaY < 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1) return true;
+        }
+        node = node.parentElement;
+    }
+    return false;
+}
+document.addEventListener('touchstart', function(event) {
+    pageOverscrollLastY = event.touches.length === 1 ? event.touches[0].clientY : null;
+}, { passive: true });
+document.addEventListener('touchmove', function(event) {
+    if (pageOverscrollLastY === null || event.touches.length !== 1) return;
+    const currentY = event.touches[0].clientY;
+    const deltaY = currentY - pageOverscrollLastY;
+    pageOverscrollLastY = currentY;
+    if (deltaY === 0) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (!pageOverscrollCanScroll(event.target, deltaY)) event.preventDefault();
+}, { passive: false });
+document.addEventListener('touchend', function() { pageOverscrollLastY = null; }, { passive: true });
+document.addEventListener('touchcancel', function() { pageOverscrollLastY = null; }, { passive: true });
+
 function enableSidebarScrollLock() {
     if (sidebarScrollLockEnabled) return;
     sidebarScrollLockEnabled = true;
     document.body.classList.add('sidebar-locked');
+    // 不要在這裡對 html/body 設 overflow:hidden：iOS 切換該屬性會重新排版，
+    // 主畫面（含中間標題）被往下推約一段 safe-area 高度。捲動改靠下方事件攔截鎖定。
     document.addEventListener('touchmove', preventSidebarScroll, { passive: false });
     document.addEventListener('wheel', preventSidebarScroll, true);
     document.addEventListener('keydown', preventSidebarScrollKeydown);
@@ -1600,8 +1798,10 @@ function disableSidebarScrollLock() {
     if (!sidebarScrollLockEnabled) return;
     sidebarScrollLockEnabled = false;
     document.body.classList.remove('sidebar-locked');
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
+    // 側邊欄鎖定不再碰 html/body 的 overflow（見 enableSidebarScrollLock）；
+    // 收合時主動清掉任何殘留的 inline overflow/height（見 clearPageScrollLockStyles），
+    // 不論是點遮罩收合還是點選單切頁，標題位置都不會被殘留鎖定推低。
+    clearPageScrollLockStyles();
     document.removeEventListener('touchmove', preventSidebarScroll);
     document.removeEventListener('wheel', preventSidebarScroll, true);
     document.removeEventListener('keydown', preventSidebarScrollKeydown);
@@ -1615,40 +1815,57 @@ function preventConverterScroll(event) {
 
 function keepConverterAtTop() {
     if (!document.body.classList.contains('converter-locked')) return;
-    if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);
+    const scroller = appScrollElement();
+    if (scroller && scroller.scrollTop !== 0) scroller.scrollTop = 0;
 }
 
 function focusConverterInputWithoutJump(event) {
     const input = event.currentTarget;
     if (document.activeElement === input) return;
     event.preventDefault();
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
+    const scroller = appScrollElement();
+    const scrollTop = scroller ? scroller.scrollTop : 0;
     try {
         input.focus({ preventScroll: true });
     } catch (error) {
         input.focus();
     }
-    requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
+    requestAnimationFrame(() => { if (scroller) scroller.scrollTop = scrollTop; });
+}
+
+function preventConverterScrollKeydown(event) {
+    if (!document.body.classList.contains('converter-locked')) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select')) return;
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+        event.preventDefault();
+    }
 }
 
 function enableConverterScrollLock() {
     if (converterScrollLockEnabled) return;
     converterScrollLockEnabled = true;
     document.body.classList.add('converter-locked');
+    // 不要在這裡對 html/body 設 overflow:hidden 或把 body 改 position:fixed：
+    // iOS 切換該組屬性會重新排版，標題列被往下推約一段 safe-area、
+    // 卡片上方被固定區蓋住切掉（見 body.converter-locked 註解）。
+    // 捲動改靠下方事件攔截鎖定，版面與主頁完全一致。
     document.addEventListener('touchmove', preventConverterScroll, { passive: false });
     document.addEventListener('wheel', preventConverterScroll, { passive: false });
-    window.addEventListener('scroll', keepConverterAtTop, { passive: true });
-    window.scrollTo(0, 0);
+    document.addEventListener('keydown', preventConverterScrollKeydown);
+    const scroller = appScrollElement();
+    if (scroller) scroller.addEventListener('scroll', keepConverterAtTop, { passive: true });
 }
 
 function disableConverterScrollLock() {
     if (!converterScrollLockEnabled) return;
     converterScrollLockEnabled = false;
     document.body.classList.remove('converter-locked');
+    clearPageScrollLockStyles(); // 離開日曆/換算/ｉ珍食不留下 overflow 殘留推低下一頁標題
     document.removeEventListener('touchmove', preventConverterScroll);
     document.removeEventListener('wheel', preventConverterScroll);
-    window.removeEventListener('scroll', keepConverterAtTop);
+    document.removeEventListener('keydown', preventConverterScrollKeydown);
+    const scroller = appScrollElement();
+    if (scroller) scroller.removeEventListener('scroll', keepConverterAtTop);
 }
 
 /* ======================================================================
@@ -2465,6 +2682,9 @@ function handleMenuClick(action) {
     const sidebar = document.getElementById('sidebar');
     if (sidebar && sidebar.classList.contains('active')) toggleSidebar();
     if (action === 'timer') { openTimerSheet(); return; }
+    // 切頁前清掉殘留的 inline 捲動鎖定：標題列已改 fixed 不受影響，
+    // 這裡再保證文件本身不被 overflow/height 殘留推低（見 clearPageScrollLockStyles）。
+    clearPageScrollLockStyles();
     const tabMenu = document.querySelector('.tab-menu');
     const mainTitle = document.getElementById('main-title');
     document.body.classList.toggle('calendar-page-active', action === 'calendar');
@@ -2492,7 +2712,9 @@ function handleMenuClick(action) {
 
         if (action === 'converter') {
             document.getElementById('card-converter').classList.add('active');
-            
+            // 不自動 focus 磅數輸入框：iOS 叫出鍵盤會把頁面往上推，
+            // 收鍵盤後卡片上方（單位換算標題）留在固定區底下被切掉。
+            // 與其他分頁一樣先完整顯示，點輸入框才叫鍵盤。
         } else if (action === 'calendar') {
             document.getElementById('card-calendar').classList.add('active');
             setTimeout(() => {
@@ -2505,11 +2727,14 @@ function handleMenuClick(action) {
             document.getElementById('card-settings').classList.add('active');
         }
     }
-    updateAddExerciseFab(); // FAB 只在紀錄訓練頁顯示，切到日曆／換算／ｉ珍食／設定時隱藏
-    window.scrollTo({
-        top: 0,
-        behavior: 'auto'
-    });
+    // 標題列高度已隨主頁/次要頁切換改變（部位分頁顯示或隱藏），
+    // 同步內容留位，卡片上緣貼齊標題列下緣、不被蓋住也不留多餘空白。
+    syncAppHeaderOffset();
+    updateAddExerciseFab(); // 「＋」只在紀錄訓練頁；計時膠囊沒計時時同理，計時中各分頁都顯示
+    // 切頁一律回到最上方：標題列 fixed 釘在最上方各頁同高、卡片上緣完整露出不被固定區切掉。
+    // 下一幀再補一次，抵銷 iOS 在版面高度改變（隱藏分頁列／換卡）後的捲動還原。
+    scrollAppToTop();
+    requestAnimationFrame(scrollAppToTop);
 }
 
 
@@ -2879,6 +3104,7 @@ function switchTab(index) {
     disableConverterScrollLock();
     document.querySelector('.tab-menu').style.display = 'flex';
     document.getElementById('main-title').style.display = 'block';
+    syncAppHeaderOffset(); // 回主畫面標題列變高，內容留位同步跟上
     document.querySelectorAll('.card').forEach(function(card) {
         card.classList.remove('active');
     });
@@ -2889,7 +3115,7 @@ function switchTab(index) {
         btn.classList.toggle('active', Number(btn.dataset.cardIndex) === index);
     });
     updateTrainingTitleControls();
-    window.scrollTo(0, 0);
+    scrollAppToTop();
     requestAnimationFrame(updateTrainingFourRowHeights);
     updateAddExerciseFab();
 }
@@ -2949,7 +3175,7 @@ function preventTourScroll(e) {
 // 啟動新手導覽教學
 function startTour() {
     switchTab(0);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollAppToTop();
     currentTourStep = 0;
     isTourActive = true;
     document.body.classList.add('tour-locked');
@@ -3299,7 +3525,16 @@ function updateAddExerciseFab() {
     const active = document.querySelector('.card.active');
     const show = !!(active && STRENGTH_CARD_TYPES.includes(active.dataset.type));
     if (fab) fab.style.display = show ? 'block' : 'none';
-    if (timerFab) timerFab.style.display = ((show && getAppSettings().showTimerFab) || timerFab.classList.contains('is-running')) ? 'flex' : 'none';
+    if (timerFab) {
+        // 沒計時：懸浮鬧鐘只在紀錄訓練頁顯示（且受系統設定開關控制）。
+        // 計時中（含暫停）：膠囊在各分頁都顯示——日曆／單位換算／ｉ珍食／系統設定
+        // 等次要頁也看得到剩餘時間，點了開計時器半窗；計時結束自動消失。
+        const timerRunning = timerFab.classList.contains('is-running');
+        timerFab.style.display = ((show && getAppSettings().showTimerFab) || timerRunning) ? 'flex' : 'none';
+        // 沒有「＋」FAB 的頁面（次要頁／有氧／HIIT）膠囊直接貼右下；
+        // 紀錄訓練頁維持在「＋」正上方。
+        timerFab.classList.toggle('fab-timer-low', !show);
+    }
 }
 function openAddExerciseModal() {
     const active = document.querySelector('.card.active');
@@ -3348,6 +3583,15 @@ let swipeUndoTimer = null;
 function setSwipeOffset(item, offset, animate) {
     const content = item.querySelector('.swipe-content');
     if (!content) return;
+    // 刪除區只在列真的滑開時才繪製；收回動畫播完（.25s）再藏，避免鍵盤捲動時紅色閃出
+    clearTimeout(item._swipeHideTimer);
+    if (offset < 0) {
+        item.classList.add('swipe-revealed');
+    } else if (animate) {
+        item._swipeHideTimer = setTimeout(function() { item.classList.remove('swipe-revealed'); }, 260);
+    } else {
+        item.classList.remove('swipe-revealed');
+    }
     content.classList.toggle('swipe-animating', !!animate);
     content.style.transform = 'translate3d(' + offset + 'px,0,0)';
     item.dataset.swipeOffset = offset;
@@ -3411,6 +3655,7 @@ function attachSwipeDelete(item) {
         if (offset > 0) offset = offset * 0.25;              // 右滑阻尼
         offset = Math.max(offset, -itemWidth * 0.85);
         currentOffset = offset;
+        if (offset < 0) { clearTimeout(item._swipeHideTimer); item.classList.add('swipe-revealed'); } // 滑開才繪製刪除區
         content.style.transform = 'translate3d(' + offset + 'px,0,0)'; // 直接寫，不經 rAF 延遲一幀
     }, { passive: true }); // touch-action:pan-y 已擋橫向捲動，不需 preventDefault 阻塞合成器
     function endSwipe(e) {
@@ -3736,6 +3981,8 @@ function updateTimerDisplay(value) {
     if (mainDisplay) mainDisplay.innerText = value;
     if (fabTimerValue) fabTimerValue.innerText = value;
     if (fabTimer) fabTimer.classList.toggle('is-running', timerActive);
+    // 計時開始／結束當下同步膠囊顯示：開始後切到其他分頁也看得到，結束自動隱藏
+    if (typeof updateAddExerciseFab === 'function') updateAddExerciseFab();
 }
 
 function previousTourStep() {
@@ -4394,6 +4641,7 @@ function applyAppSettings() {
     if (alarm) alarm.volume = st.alarmVolume / 100;
     if (!st.swipeDelete && typeof closeAllSwipeItems === 'function') closeAllSwipeItems(null);
     if (typeof updateAddExerciseFab === 'function') updateAddExerciseFab();
+    syncAppHeaderOffset(); // 字體大小改變標題列高度，內容留位同步跟上
     syncAppSettingsUI();
 }
 function syncAppSettingsUI() {
@@ -5118,16 +5366,30 @@ if ((location.protocol === 'https:' || location.hostname === 'localhost' || loca
 }
 
 /* ======================================================================
-   18. 禁用滑鼠右鍵與手機長按快顯選單
+   18. 禁用滑鼠右鍵、手機長按快顯選單、文字選取與拖曳
+   （輸入框/文字區域除外，否則無法正常輸入與編輯重量）
    ====================================================================== */
-document.addEventListener('contextmenu', function(e) {
-    // 檢查點擊的目標是不是輸入框或動作名稱
-    const isInput = e.target.tagName === 'INPUT' ||
-        e.target.tagName === 'TEXTAREA' ||
-        e.target.classList.contains('exercise-name');
+function isTextField(target) {
+    return target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
+}
 
-    // 如果不是輸入框，就阻擋預設的右鍵/長按選單跳出
-    if (!isInput) {
+// 右鍵 / 長按複製選單
+document.addEventListener('contextmenu', function(e) {
+    if (!isTextField(e.target)) {
+        e.preventDefault();
+    }
+});
+
+// 文字選取（長按選字、放大鏡）
+document.addEventListener('selectstart', function(e) {
+    if (!isTextField(e.target)) {
+        e.preventDefault();
+    }
+});
+
+// 拖曳圖片或文字
+document.addEventListener('dragstart', function(e) {
+    if (!isTextField(e.target)) {
         e.preventDefault();
     }
 });
@@ -5735,14 +5997,6 @@ async function shareMonthlyTraining() {
   new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true});
   queue();
 })();
-</script>
-
-<script>
-function syncAppHeaderOffset(){var h=document.querySelector('.sticky-top');if(h)document.documentElement.style.setProperty('--app-header-height',h.offsetHeight+'px');}
-window.addEventListener('resize',syncAppHeaderOffset);
-document.addEventListener('DOMContentLoaded',syncAppHeaderOffset);
-if(window.ResizeObserver){var _h=document.querySelector('.sticky-top');if(_h)new ResizeObserver(syncAppHeaderOffset).observe(_h);}
-syncAppHeaderOffset();
 </script>
 </body>
 </html>
