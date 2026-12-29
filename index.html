@@ -84,15 +84,15 @@
             touch-action: none !important; /* 防止 iOS 上的橡皮筋捲動效應 */
             overscroll-behavior: none !important;
         }
-        /* 訓練日曆／單位換算／ｉ珍食的捲動鎖定（2026-12-28 各分頁頂部修正）：
+        /* 訓練日曆／單位換算的捲動鎖定（2026-12-28 各分頁頂部修正）：
            原本用 position:fixed + inset:0 + height:100dvh + overflow:hidden，
            加上 JS 對 html/body 設 inline overflow:hidden，與側邊欄標題下移同一根因——
            iOS（主畫面 PWA、black-translucent）切換這組版面屬性時重新排版，
            固定標題列被往下推約一段 safe-area（標題沒跟主頁一樣在最上方），
-           卡片上方又被固定區蓋住，頁標題（訓練日曆／單位換算／ｉ珍食獵人）
+           卡片上方又被固定區蓋住，頁標題（訓練日曆／單位換算）
            整個被切掉、卡片上緣變平角。改為只用不影響版面的鎖定：
            overscroll-behavior 加上 JS 的 touchmove/wheel/keydown preventDefault
-           （ｉ珍食結果清單仍可在區塊內捲）。切勿把 position/overflow/height 加回來。 */
+           切勿把 position/overflow/height 加回來。 */
         body.converter-locked {
             overscroll-behavior: none !important;
         }
@@ -466,54 +466,7 @@
         body.dark-mode .gym-calendar-day.is-today { background:rgba(0,122,255,.28); border-color:#0A84FF; }
         body.dark-mode .gym-calendar-day.is-today .gym-calendar-day-number { color:#fff; }
 
-        /* ｉ珍食獵人：健身助手原生即時庫存介面。 */
-        #card-food-hunter { height:calc(100dvh - env(safe-area-inset-top,0px) - 70px); margin:0; padding:14px; overflow:hidden; box-sizing:border-box; }
-        #card-food-hunter.active { display:flex; flex-direction:column; }
-        .food-hunter-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
-        .food-hunter-header h2 { margin:0; color:#1C1C1E; font-size:1.25rem; }
-        .food-hunter-header p { margin:4px 0 0; color:#8E8E93; font-size:.76rem; }
-        .food-hunter-brand-tabs { display:flex; gap:8px; margin-bottom:10px; }
-        .food-hunter-brand { min-height:40px; flex:1; border:1px solid #D7D9DF; border-radius:12px; background:#F5F6F8; color:#52525A; font-weight:800; }
-        .food-hunter-brand.active { border-color:#00A650; background:#EAF8F0; color:#008A43; box-shadow:0 4px 12px rgba(0,166,80,.12); }
-        .food-hunter-search { display:grid; grid-template-columns:minmax(0,1fr) 46px; gap:8px; margin-bottom:8px; }
-        .food-hunter-search input { min-width:0; height:44px; padding:0 13px; border:1px solid #D7D9DF; border-radius:12px; background:#F8F8FA; color:#1C1C1E; font-size:16px; box-sizing:border-box; outline:none; }
-        .food-hunter-search input:focus { border-color:#00A650; box-shadow:0 0 0 3px rgba(0,166,80,.12); }
-        .food-hunter-search button, .food-hunter-location { border:0; border-radius:12px; color:#fff; background:#00A650; font-weight:800; }
-        .food-hunter-location { width:100%; min-height:42px; margin-bottom:10px; }
-        .food-hunter-location svg, .food-hunter-search svg { width:20px; height:20px; }
-        .food-hunter-status { min-height:20px; margin:0 2px 8px; color:#6B7280; font-size:.78rem; line-height:1.4; }
-        .food-hunter-results { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
-        .food-hunter-results::-webkit-scrollbar { display:none; }
-        .food-store-card { margin-bottom:10px; padding:13px; border:1px solid #E5E7EB; border-radius:15px; background:#FFF; box-shadow:0 4px 14px rgba(15,23,42,.05); }
-        .food-store-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
-        .food-store-name { margin:0; color:#1C1C1E; font-size:.98rem; font-weight:850; }
-        .food-store-address { margin:4px 0 0; color:#7C7C84; font-size:.74rem; line-height:1.35; }
-        .food-store-distance { flex:0 0 auto; padding:4px 7px; border-radius:999px; background:#EAF8F0; color:#008A43; font-size:.7rem; font-weight:800; }
-        .food-product-list { margin-top:10px; border-top:1px solid #EEF0F3; }
-        .food-product-row { min-height:38px; display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid #F1F2F4; font-size:.8rem; }
-        .food-product-row:last-child { border-bottom:0; }
-        .food-product-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
-        .food-product-price { color:#8E8E93; font-size:.7rem; line-height:1.3; }
-        .food-product-price-original { text-decoration:line-through; }
-        .food-product-price-discount { margin-left:6px; color:#E8502A; font-weight:850; }
-        .food-product-qty { color:#00A650; font-weight:850; white-space:nowrap; }
-        .food-product-unavailable { min-height:42px; display:flex; align-items:center; color:#8E8E93; font-size:.75rem; line-height:1.4; }
-        .food-store-updated { margin-top:7px; color:#A0A0A7; font-size:.68rem; text-align:right; }
-        .food-hunter-family-panel { min-height:0; flex:1; display:flex; flex-direction:column; }
-        .food-hunter-seven-panel { min-height:0; flex:1; overflow:auto; border:1px solid #E5E7EB; border-radius:15px; background:#FFF; }
-        .food-hunter-seven-placeholder { min-height:100%; padding:36px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; }
-        .food-hunter-seven-placeholder svg { width:42px; height:42px; color:#00843D; }
-        .food-hunter-seven-placeholder h3 { margin:0; color:#1C1C1E; font-size:1rem; }
-        .food-hunter-seven-placeholder p { margin:0; max-width:310px; color:#8E8E93; font-size:.8rem; line-height:1.6; }
         [hidden] { display:none !important; }
-        .food-hunter-empty { padding:34px 18px; color:#8E8E93; text-align:center; font-size:.86rem; line-height:1.55; }
-        body.dark-mode #card-food-hunter { background:#242426; border-color:#3A3A3C; }
-        body.dark-mode .food-hunter-header h2, body.dark-mode .food-store-name { color:#FFF; }
-        body.dark-mode .food-hunter-brand, body.dark-mode .food-hunter-search input, body.dark-mode .food-store-card { background:#2C2C2E; border-color:#3A3A3C; color:#FFF; }
-        body.dark-mode .food-hunter-brand.active { background:rgba(48,209,88,.13); border-color:#30D158; color:#30D158; }
-        body.dark-mode .food-product-list, body.dark-mode .food-product-row { border-color:#3A3A3C; }
-        body.dark-mode .food-hunter-seven-panel { background:#2C2C2E; border-color:#3A3A3C; }
-        body.dark-mode .food-hunter-seven-placeholder h3 { color:#FFF; }
 
         /* ==========================================================================
            9. 暗黑模式主題與漸變動畫 (Dark Mode Styles)
@@ -807,7 +760,7 @@
         .training-title-date{width:168px;min-width:168px;flex:0 0 168px;font-size:1.08rem;font-weight:800;color:var(--text)}
         body.dark-mode .training-title-date{color:#fff}
         h3{font-size:var(--fs-h3);font-weight:850}
-        .gym-calendar-title,.food-hunter-header h2,.timer-fs-title{font-size:1.5rem;font-weight:850;white-space:nowrap}
+        .gym-calendar-title,.timer-fs-title{font-size:1.5rem;font-weight:850;white-space:nowrap}
         .sidebar-item{font-size:1.08rem}
         .page-title{font-size:1.42rem;font-weight:850;line-height:1.2;white-space:nowrap}
 
@@ -848,9 +801,8 @@
         #card-leg .weight-input,#card-hiit .weight-input{flex:0 0 auto}
 
         /* ===== 全頁一致性修正（2026-12-20 逐頁檢查） ===== */
-        /* 頁標題統一：與紀錄訓練／訓練日曆同級 1.42rem 藍色（單位換算／系統設定原 1.3rem、ｉ珍食原 1.5rem 黑、計時器原 1.5rem） */
+        /* 頁標題統一：與紀錄訓練／訓練日曆同級 1.42rem 藍色（單位換算／系統設定原 1.3rem、計時器原 1.5rem） */
         #card-converter .card-header h3,#card-settings .card-header h3{font-size:1.42rem;font-weight:850;line-height:1.2;white-space:nowrap}
-        .food-hunter-header h2{font-size:1.42rem;font-weight:850;color:var(--primary)}
         .timer-fs-title{font-size:1.42rem}
         /* 日曆月份是次標題，不大於頁標題 */
         .gym-calendar-title{font-size:1.25rem}
@@ -875,9 +827,7 @@
         .exercise-list .unit-text,.exercise-list .unit-select{color:var(--text-2)}
         .custom-training-label-control input{color:var(--text)}
         #card-converter p{color:#6B7280 !important}
-        .food-hunter-header p,.food-hunter-empty{color:#6B7280}
         .gym-setting-copy small,.gym-backup-card small{color:#6B7280}
-        body.dark-mode .food-hunter-header p,body.dark-mode .food-hunter-empty{color:#AEAEB2}
         body.dark-mode .gym-setting-copy small,body.dark-mode .gym-backup-card small{color:#AEAEB2}
         /* 日曆分享按鈕字級與其他頁儲存鈕接近 */
         #share-btns-container .btn-record{font-size:.98rem !important;padding:14px 8px !important}
@@ -1076,18 +1026,16 @@
 
         /* ===== 各分頁頂部對齊（2026-12-28） =====
            次要頁與主頁共用同一條固定標題列（.app-fixed-header），標題位置本來一致；
-           先前日曆／換算／ｉ珍食被 converter-locked 的版面屬性推低（已改事件鎖定）。
+           先前日曆／換算被 converter-locked 的版面屬性推低（已改事件鎖定）。
            這裡再把各分頁卡片上緣間距統一：卡片 padding-top 一律 12px
-           （日曆原 16px、ｉ珍食原 14px、換算／設定 12px），
+           （日曆原 16px、換算／設定 12px），
            頁標題在卡片內的高度各頁一致、卡片圓角上緣完整露出；
-           ｉ珍食標題行高與其他頁標題（1.2）統一。
            計時器滿版頁標題上距改與主頁標題列文字同高（原 18px 低一截）。 */
-        #card-calendar,#card-food-hunter{padding-top:12px}
-        .food-hunter-header h2{line-height:1.2}
+        #card-calendar{padding-top:12px}
         #timer-sheet-overlay.fullscreen #timer-fullscreen{padding-top:calc(14px + env(safe-area-inset-top, 0px))}
 
         /* ===== 計時中懸浮膠囊各分頁顯示（2026-12-28 使用者追加） =====
-           計時中切到日曆／單位換算／ｉ珍食／系統設定等次要頁，膠囊仍顯示剩餘時間；
+           計時中切到日曆／單位換算／系統設定等次要頁，膠囊仍顯示剩餘時間；
            那些頁沒有「＋」FAB，膠囊由「＋」上方（bottom:80px）降到貼右下
            （與「＋」同位置 right:16px / bottom:16px + safe-area）。
            沒計時時維持原行為：次要頁不顯示。計時器半窗開啟時仍由
@@ -1121,6 +1069,111 @@
         body.tour-locked,body.loading-locked{height:100%!important;height:100dvh!important}
         #app-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:none;touch-action:pan-y;background:var(--bg);box-sizing:border-box;padding:var(--app-header-height,calc(env(safe-area-inset-top,0px) + 10.5rem)) 15px calc(16px + env(safe-area-inset-bottom,0px));scrollbar-width:none;-ms-overflow-style:none}
         #app-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+
+        /* ===== 內容起始位置貼齊標題列（2026-12-29 使用者截圖回報：
+           健身紀錄標題上方仍一大片空白、起始位置比其他分頁低） =====
+           上一版靠 JS 量測標題列高度寫入 --app-header-height，再以
+           #app-scroll 的 padding-top 留位；手機上量測值停在主頁
+           （含紀錄訓練＋部位分頁）的高度，次要頁內容就被推低一截。
+           改結構根治：body 改 flex 直排，標題列與捲動區上下相接，
+           捲動區 flex:1 直接接在標題列下緣，完全不靠 padding 留位
+           或 JS 量測——任何分頁、字體大小、安全區下，內容上緣都
+           貼齊「健身助手 Pro」標題列下方、各頁同高。標題列仍在
+           捲動區外（flex 固定列、不參與捲動），鎖死不動不變。
+           次要頁另以 CSS 直接隱藏紀錄訓練列與部位分頁列，
+           不只靠 JS inline style，標題列高度即時正確收合。 */
+        body,body.main-screen-locked,body.scroll-locked{display:flex;flex-direction:column}
+        #alarm-sound{display:none}
+        .app-fixed-header{position:relative;flex:0 0 auto}
+        #app-scroll{position:relative;inset:auto;flex:1 1 auto;min-height:0;padding-top:0}
+        body.secondary-page-active #main-title,body.secondary-page-active .tab-menu{display:none !important}
+
+    
+        /* ===== 健身紀錄分頁（2026-12-29：把「健身紀錄」空間內容加進側邊欄） =====
+           外層卡片透明，裡面各區塊用與其他分頁相同的 surface 卡片；
+           標題列仍在捲動區外鎖死，只有 #app-scroll 捲。內容上緣貼齊
+           固定標題列下緣（padding-top 與其他分頁卡片同為 12px，頁標題同高）；
+           子分頁列不懸浮，跟著內容一起捲走（2026-12-29 使用者回報：
+           sticky 時半路懸在畫面中間、內容從它底下穿過去）。 */
+        #card-records{background:transparent;border:none;box-shadow:none;padding:12px 0 0;backdrop-filter:none;-webkit-backdrop-filter:none}
+        .gr-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+        .gr-asof{color:var(--text-3);font-size:.8rem;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+        .gr-kpis{display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:8px;margin-top:12px}
+        .gr-kpi{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:10px 8px;min-width:0}
+        .gr-kpi-num{font-size:1.55rem;font-weight:850;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+        .gr-kpi-num .gr-dim{color:var(--text-3)}
+        .gr-kpi-num .gr-unit{font-size:.85rem;color:var(--text-3);font-weight:700}
+        .gr-kpi-main .gr-kpi-num{font-size:1.28rem;line-height:1.4;color:var(--primary)}
+        .gr-kpi-label{margin-top:2px;font-size:.68rem;color:var(--text-2);font-weight:700;white-space:nowrap;letter-spacing:-.01em}
+        .gr-panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:16px;margin-top:12px}
+        .gr-panel h2{font-size:1.05rem;font-weight:850;margin:0}
+        .gr-row-between{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 10px}
+        .gr-dim-text{color:var(--text-2);font-size:.85rem}
+        .gr-small{color:var(--text-2);font-size:.78rem;font-variant-numeric:tabular-nums}
+        .gr-num{font-variant-numeric:tabular-nums}
+        .gr-badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:800;color:#fff;white-space:nowrap}
+        .gr-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+        .gr-note{margin-top:8px;font-size:.9rem;line-height:1.55;color:var(--text-2);white-space:pre-line;word-break:break-word}
+        .gr-tabs{position:static;background:transparent;padding:6px 0;margin-top:8px}
+        .gr-tabs-inner{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+        .gr-tabs button{border:none;background:transparent;color:var(--text-2);border-radius:999px;padding:8px 2px;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap}
+        .gr-tabs button.active{background:var(--primary);color:#fff}
+        .gr-readout{min-height:1.25em;margin-top:6px;font-size:.85rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .gr-chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+        .gr-chart .gr-bar{cursor:pointer}
+        .gr-chart .gr-bar.dim{opacity:.35}
+        .gr-axis{fill:var(--text-3);font-size:10px;font-weight:700}
+        .gr-grid{stroke:var(--border);stroke-width:1}
+        .gr-guide{stroke:var(--text-3);stroke-width:1;stroke-dasharray:3 3}
+        .gr-tiles{display:grid;gap:8px;text-align:center;margin-top:12px}
+        .gr-tiles-4{grid-template-columns:repeat(4,1fr)}
+        .gr-tiles-3{grid-template-columns:repeat(3,1fr)}
+        .gr-tile{background:var(--fill);border-radius:12px;padding:9px 2px;min-width:0}
+        .gr-tile-num{font-size:1.12rem;font-weight:850;white-space:nowrap;font-variant-numeric:tabular-nums}
+        .gr-tile-num .gr-unit{font-size:.62rem;color:var(--text-3);font-weight:700}
+        .gr-tile-label{font-size:.68rem;color:var(--text-2);font-weight:700;white-space:nowrap;margin-top:1px}
+        .gr-select,.gr-search{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:var(--surface-solid);color:var(--text);padding:11px 12px;font-size:.95rem;font-weight:700;font-family:inherit}
+        .gr-search{border-radius:999px;background:var(--surface);padding:11px 16px}
+        .gr-label{display:block;font-size:.75rem;font-weight:800;color:var(--text-2);margin:12px 0 6px}
+        .gr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+        .gr-chip{border:1px solid var(--border);background:transparent;color:var(--text-2);border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800;cursor:pointer;white-space:nowrap}
+        .gr-chip.active{background:var(--primary);border-color:transparent;color:#fff}
+        .gr-btn{width:100%;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:11px;font-size:.9rem;font-weight:800;cursor:pointer;margin-top:12px}
+        .gr-btn:active{background:var(--primary-soft);color:var(--primary)}
+        .gr-list{list-style:none;margin:8px 0 0;padding:0}
+        .gr-list>li{padding:11px 0;border-bottom:1px solid var(--border)}
+        .gr-list>li:last-child{border-bottom:none;padding-bottom:2px}
+        .gr-bar-row{margin-top:12px}
+        .gr-bar-track{height:8px;border-radius:999px;background:var(--fill);overflow:hidden;margin-top:5px}
+        .gr-bar-fill{height:100%;border-radius:999px}
+        .gr-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline}
+        .gr-cal-nav{display:flex;gap:6px;align-items:center}
+        .gr-cal-nav button{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;font-weight:800;cursor:pointer;padding:7px 12px;font-size:.85rem}
+        .gr-cal-nav .gr-cal-arrow{width:36px;height:36px;padding:0;font-size:1.05rem;line-height:1}
+        .gr-cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.72rem;color:var(--text-3);font-weight:800;margin-top:12px}
+        .gr-cal-week div{padding:4px 0}
+        .gr-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:2px}
+        .gr-cal-day{border:none;background:transparent;color:var(--text);border-radius:12px;min-height:48px;padding:6px 1px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;cursor:pointer;font-family:inherit}
+        .gr-cal-day.has{background:var(--fill)}
+        .gr-cal-day .gr-cal-num{font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--text-3);font-weight:600}
+        .gr-cal-day.has .gr-cal-num{color:var(--text);font-weight:850}
+        .gr-cal-day.sel{background:var(--primary)}
+        .gr-cal-day.sel .gr-cal-num{color:#fff}
+        .gr-cal-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:3px;min-height:6px}
+        .gr-cal-dots span{width:6px;height:6px;border-radius:50%}
+        .gr-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:12px;font-size:.75rem;color:var(--text-2);font-weight:700}
+        .gr-legend .gr-dot{width:8px;height:8px;margin-right:4px}
+        .gr-seg{display:grid;grid-template-columns:3rem 1fr 1fr;gap:8px;align-items:center;font-size:.9rem;margin-top:10px}
+        .gr-seg-head{font-size:.68rem;color:var(--text-3);font-weight:800}
+        .gr-seg .gr-right{text-align:right;font-variant-numeric:tabular-nums}
+        .gr-record{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;margin-top:10px}
+        .gr-empty{text-align:center;color:var(--text-2);font-size:.9rem;padding:28px 0}
+        @media (max-width:380px){
+            .gr-kpi-main .gr-kpi-num{font-size:1.12rem}
+            .gr-kpi-num{font-size:1.35rem}
+            .gr-tabs button{font-size:.76rem}
+            .gr-tile-num{font-size:1rem}
+        }
     </style>
 </head>
 <body>
@@ -1216,13 +1269,13 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
             <span class="sidebar-label">訓練日曆</span>
         </div>
+        <div class="sidebar-item" onclick="handleMenuClick('records')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+            <span class="sidebar-label">健身紀錄</span>
+        </div>
         <div class="sidebar-item" onclick="handleMenuClick('converter')">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
             <span class="sidebar-label">單位換算</span>
-        </div>
-        <div class="sidebar-item" onclick="handleMenuClick('food-hunter')">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 3.5 6.5 2M16 3.5 17.5 2"/></svg>
-            <span class="sidebar-label">ｉ珍食獵人</span>
         </div>
         <div class="sidebar-item" onclick="handleMenuClick('settings')">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -1391,32 +1444,6 @@
         </div>
     </div>
     
-    <div class="card" id="card-food-hunter" aria-label="ｉ珍食獵人">
-        <div class="food-hunter-header">
-            <div><h2>ｉ珍食獵人</h2><p>附近即期品庫存，實際數量以門市為準</p></div>
-        </div>
-        <div class="food-hunter-brand-tabs" role="tablist" aria-label="便利商店品牌">
-            <button type="button" id="food-brand-familymart" class="food-hunter-brand active" role="tab" aria-selected="true" onclick="switchFoodHunterBrand('familymart')">全家友善食光</button>
-            <button type="button" id="food-brand-seven" class="food-hunter-brand" role="tab" aria-selected="false" onclick="switchFoodHunterBrand('seven')">7‑ELEVEN ｉ珍食</button>
-        </div>
-        <div class="food-hunter-family-panel" id="food-hunter-family-panel">
-            <div class="food-hunter-search">
-                <input type="search" id="food-hunter-query" placeholder="搜尋全家門市名稱或地址" autocomplete="off" enterkeyhint="search" onkeydown="if(event.key==='Enter') searchFoodHunterStores()">
-                <button type="button" onclick="searchFoodHunterStores()" aria-label="搜尋門市"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-            </div>
-            <button type="button" class="food-hunter-location" onclick="findFoodHunterNearby()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>使用目前位置尋找</button>
-            <div class="food-hunter-status" id="food-hunter-status" role="status">可搜尋門市，或使用定位查看附近 1 公里庫存。</div>
-            <div class="food-hunter-results" id="food-hunter-results"><div class="food-hunter-empty">輸入門市名稱／地址，或使用目前位置開始搜尋。</div></div>
-        </div>
-        <div class="food-hunter-seven-panel" id="food-hunter-seven-panel" hidden>
-            <div class="food-hunter-seven-placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18"/><path d="M5 9V5h14v4"/><path d="M5 9v10h14V9"/><path d="M9 13h6"/></svg>
-                <h3>7‑ELEVEN ｉ珍食</h3>
-                <p>第三方內嵌頁面已移除。目前 7‑ELEVEN 沒有提供可直接供本網頁使用的公開庫存介面，入口會保留供後續串接。</p>
-            </div>
-        </div>
-    </div>
-
     <div class="card" id="card-settings">
         <div class="card-header"><h3 style="color:var(--primary); margin:0;">系統設定</h3></div>
         <div class="gym-settings-stack">
@@ -1487,6 +1514,25 @@
                 </div>
             </section>
         </div>
+    </div>
+
+    <div class="card" id="card-records">
+        <div class="gr-head">
+            <h3 class="page-title" style="color:var(--primary);margin:0;">健身紀錄</h3>
+            <span class="gr-asof" id="gr-asof"></span>
+        </div>
+        <div class="gr-kpis" id="gr-kpis"></div>
+        <div id="gr-latest"></div>
+        <nav class="gr-tabs" id="gr-tabs" aria-label="健身紀錄分頁">
+            <div class="gr-tabs-inner">
+                <button type="button" data-gr-tab="overview" onclick="grSetTab('overview')">統計</button>
+                <button type="button" data-gr-tab="calendar" onclick="grSetTab('calendar')">日曆</button>
+                <button type="button" data-gr-tab="growth" onclick="grSetTab('growth')">成長曲線</button>
+                <button type="button" data-gr-tab="inbody" onclick="grSetTab('inbody')">InBody</button>
+                <button type="button" data-gr-tab="records" onclick="grSetTab('records')">紀錄</button>
+            </div>
+        </nav>
+        <div id="gr-body"></div>
     </div>
 
     </div><!-- /#app-scroll -->
@@ -1637,7 +1683,6 @@ let alarmAudioContext = null;
 let alarmAudioBuffer = null;
 let alarmAudioSource = null;
 const GYM_NOTIFICATION_WORKER_URL = 'https://subscription-notifications.yue830219.workers.dev';
-const FOOD_HUNTER_WORKER_URL = 'https://gym-food-hunter.yue830219.workers.dev';
 const GYM_WORKOUT_REMINDER_KEY = 'gym_workout_reminder_started_at';
 const GYM_WORKOUT_REMINDER_DAYS = [2, 3, 4, 5, 7];
 const GYM_WORKOUT_REMINDER_MESSAGES = [
@@ -1725,7 +1770,7 @@ function syncAppHeaderOffset() {
 /* 清掉殘留在 html/body 上的 inline 捲動鎖定（2026-12-28）：
    過去側邊欄收合時曾依 converter 鎖定狀態把 html/body 設 overflow:hidden，
    且離開該頁後沒清掉，iOS 就把標題列往下推約一段 safe-area，
-   造成日曆正常、單位換算/ｉ珍食/設定標題偏下，切來切去上下移動。
+   造成日曆正常、單位換算/設定標題偏下，切來切去上下移動。
    現在鎖定全改事件攔截、不碰 overflow；切頁與收合側邊欄時再主動清一次，
    保證任何路徑都不會留下 overflow/height 殘留。計時半窗、導覽、載入畫面
    的鎖定走 body class（!important），不受這裡清除 inline 樣式影響。 */
@@ -1747,7 +1792,7 @@ window.addEventListener('orientationchange', syncAppHeaderOffset);
    #app-scroll 捲，標題列在捲動區外不可能被拖動（見 CSS 註解）。
    這裡再攔 touchmove 作第二道：手指往下拖且捲動區與所有可捲祖先
    都已在頂端（或往上拖且都已到底）時 preventDefault，連清單本身
-   的回彈也不啟動。區塊內可捲清單（ｉ珍食結果等）只要自己還捲得動
+   的回彈也不啟動。區塊內可捲清單只要自己還捲得動
    就放行；輸入框/滑桿不攔；計時半窗下拉收起走 pointer 事件
    ＋touch-action:none，不受影響。分頁列 touchmove 已 stopPropagation。 */
 let pageOverscrollLastY = null;
@@ -1809,7 +1854,6 @@ function disableSidebarScrollLock() {
 
 function preventConverterScroll(event) {
     if (!document.body.classList.contains('converter-locked')) return;
-    if (event.target instanceof Element && event.target.closest('.food-hunter-results, .food-hunter-seven-panel')) return;
     event.preventDefault();
 }
 
@@ -1860,7 +1904,7 @@ function disableConverterScrollLock() {
     if (!converterScrollLockEnabled) return;
     converterScrollLockEnabled = false;
     document.body.classList.remove('converter-locked');
-    clearPageScrollLockStyles(); // 離開日曆/換算/ｉ珍食不留下 overflow 殘留推低下一頁標題
+    clearPageScrollLockStyles(); // 離開日曆/換算不留下 overflow 殘留推低下一頁標題
     document.removeEventListener('touchmove', preventConverterScroll);
     document.removeEventListener('wheel', preventConverterScroll);
     document.removeEventListener('keydown', preventConverterScrollKeydown);
@@ -2697,7 +2741,7 @@ function handleMenuClick(action) {
         document.body.classList.remove('main-screen-locked');
         document.body.classList.add('secondary-page-active');
     }
-    if (action === 'converter' || action === 'calendar' || action === 'food-hunter') enableConverterScrollLock();
+    if (action === 'converter' || action === 'calendar') enableConverterScrollLock();
     else disableConverterScrollLock();
 
     document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
@@ -2709,6 +2753,11 @@ function handleMenuClick(action) {
     } else { // 前往工具或獨立設定大頁面
         tabMenu.style.display = 'none';
         if (mainTitle) mainTitle.style.display = 'none';
+        // 隱藏部位分頁後標題列立刻變矮，先同步內容留位再渲染新頁：
+        // 若等渲染完才同步，渲染一旦出錯或變慢，--app-header-height
+        // 會停在主頁高度，內容被推到下面、標題列下方留一大片空白
+        // （2026-12-29 健身紀錄分頁回報）。
+        syncAppHeaderOffset();
 
         if (action === 'converter') {
             document.getElementById('card-converter').classList.add('active');
@@ -2720,11 +2769,15 @@ function handleMenuClick(action) {
             setTimeout(() => {
                 calendar.render();
             }, 100);
-        } else if (action === 'food-hunter') {
-            const hunterCard = document.getElementById('card-food-hunter');
-            hunterCard.classList.add('active');
         } else if (action === 'settings') {
             document.getElementById('card-settings').classList.add('active');
+        } else if (action === 'records') {
+            document.getElementById('card-records').classList.add('active');
+            // 渲染出錯也不能中斷切頁：後面的標題留位同步與回頂要照常跑，
+            // 否則內容會停在主頁標題高度下方、上面一大片空白。
+            if (typeof renderGymRecords === 'function') {
+                try { renderGymRecords(); } catch (e) { console.error(e); }
+            }
         }
     }
     // 標題列高度已隨主頁/次要頁切換改變（部位分頁顯示或隱藏），
@@ -2734,7 +2787,9 @@ function handleMenuClick(action) {
     // 切頁一律回到最上方：標題列 fixed 釘在最上方各頁同高、卡片上緣完整露出不被固定區切掉。
     // 下一幀再補一次，抵銷 iOS 在版面高度改變（隱藏分頁列／換卡）後的捲動還原。
     scrollAppToTop();
-    requestAnimationFrame(scrollAppToTop);
+    // 下一幀標題列高度再同步一次（抵銷 ResizeObserver／iOS 版面還原的延遲），
+    // 保證內容上緣貼齊標題列下緣、不留空白。
+    requestAnimationFrame(function() { syncAppHeaderOffset(); scrollAppToTop(); });
 }
 
 
@@ -2840,221 +2895,6 @@ function adjustTimerPreset(kind, deltaSeconds) {
     localStorage.setItem(key, String(seconds / 60));
     initTimerSettings();
     syncTimerPresetLabels();
-}
-
-function setFoodHunterStatus(message) {
-    const status = document.getElementById('food-hunter-status');
-    if (status) status.textContent = message;
-}
-
-function showFoodHunterEmpty(message) {
-    const results = document.getElementById('food-hunter-results');
-    if (!results) return;
-    results.replaceChildren();
-    const empty = document.createElement('div');
-    empty.className = 'food-hunter-empty';
-    empty.textContent = message;
-    results.appendChild(empty);
-}
-
-function foodHunterDistance(distance) {
-    const meters = Number(distance);
-    if (!Number.isFinite(meters)) return '';
-    return meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.round(meters)} m`;
-}
-
-function switchFoodHunterBrand(brand) {
-    const isSeven = brand === 'seven';
-    const familyButton = document.getElementById('food-brand-familymart');
-    const sevenButton = document.getElementById('food-brand-seven');
-    const familyPanel = document.getElementById('food-hunter-family-panel');
-    const sevenPanel = document.getElementById('food-hunter-seven-panel');
-    familyButton.classList.toggle('active', !isSeven);
-    sevenButton.classList.toggle('active', isSeven);
-    familyButton.setAttribute('aria-selected', String(!isSeven));
-    sevenButton.setAttribute('aria-selected', String(isSeven));
-    familyPanel.hidden = isSeven;
-    sevenPanel.hidden = !isSeven;
-}
-
-function renderFoodHunterInventory(stores, options = {}) {
-    const results = document.getElementById('food-hunter-results');
-    if (!results) return;
-    results.replaceChildren();
-    const allStores = Array.isArray(stores) ? stores : [];
-    const visibleStores = allStores.slice(0, 20);
-    const availableStoreCount = allStores.filter(store =>
-        Array.isArray(store.info) && store.info.some(group => Number(group.qty) > 0)
-    ).length;
-    if (!visibleStores.length) {
-        showFoodHunterEmpty('附近找不到全家門市。');
-        return;
-    }
-
-    visibleStores.forEach(store => {
-        const card = document.createElement('article');
-        card.className = 'food-store-card';
-        const top = document.createElement('div');
-        top.className = 'food-store-top';
-        const copy = document.createElement('div');
-        const name = document.createElement('h3');
-        name.className = 'food-store-name';
-        name.textContent = store.name || '全家便利商店';
-        const address = document.createElement('p');
-        address.className = 'food-store-address';
-        address.textContent = store.address || '';
-        copy.append(name, address);
-        top.appendChild(copy);
-        const distanceText = foodHunterDistance(store.distance);
-        if (distanceText) {
-            const distance = document.createElement('span');
-            distance.className = 'food-store-distance';
-            distance.textContent = distanceText;
-            top.appendChild(distance);
-        }
-        card.appendChild(top);
-
-        const productList = document.createElement('div');
-        productList.className = 'food-product-list';
-        let productCount = 0;
-        (store.info || []).forEach(group => {
-            (group.categories || []).forEach(category => {
-                (category.products || []).forEach(product => {
-                    if (Number(product.qty) <= 0) return;
-                    productCount += 1;
-                    const row = document.createElement('div');
-                    row.className = 'food-product-row';
-                    const copy = document.createElement('span');
-                    copy.className = 'food-product-copy';
-                    const productName = document.createElement('span');
-                    productName.textContent = product.name || category.name || group.name;
-                    copy.appendChild(productName);
-                    const hasPrice = product.originalPrice !== null && product.originalPrice !== undefined &&
-                        product.discountedPrice !== null && product.discountedPrice !== undefined;
-                    const originalPrice = hasPrice ? Number(product.originalPrice) : NaN;
-                    const discountedPrice = hasPrice ? Number(product.discountedPrice) : NaN;
-                    const price = document.createElement('span');
-                    price.className = 'food-product-price';
-                    if (Number.isFinite(originalPrice) && originalPrice > 0 &&
-                        Number.isFinite(discountedPrice) && discountedPrice > 0) {
-                        const original = document.createElement('span');
-                        original.className = 'food-product-price-original';
-                        original.textContent = `原價 $${originalPrice}`;
-                        const discount = document.createElement('span');
-                        discount.className = 'food-product-price-discount';
-                        discount.textContent = `友善價 $${discountedPrice}`;
-                        price.append(original, discount);
-                    } else {
-                        price.textContent = '價格以門市結帳為準';
-                    }
-                    copy.appendChild(price);
-                    const qty = document.createElement('span');
-                    qty.className = 'food-product-qty';
-                    qty.textContent = `${product.qty} 件`;
-                    row.append(copy, qty);
-                    productList.appendChild(row);
-                });
-            });
-        });
-        if (!productCount) {
-            const unavailable = document.createElement('div');
-            unavailable.className = 'food-product-unavailable';
-            unavailable.textContent = '目前沒有可查詢的友善食光商品';
-            productList.appendChild(unavailable);
-        }
-        card.appendChild(productList);
-        if (store.updateDate) {
-            const updated = document.createElement('div');
-            updated.className = 'food-store-updated';
-            const date = new Date(store.updateDate);
-            updated.textContent = Number.isNaN(date.getTime()) ? '' : `更新 ${date.toLocaleString('zh-TW', { hour12: false })}`;
-            card.appendChild(updated);
-        }
-        results.appendChild(card);
-    });
-    const displayText = allStores.length > visibleStores.length ? `顯示距離最近的 ${visibleStores.length} 間` : `顯示 ${visibleStores.length} 間`;
-    if (options.inventoryAvailable === false) {
-        setFoodHunterStatus(`友善食光即時庫存暫無資料，先顯示附近距離最近的 ${visibleStores.length} 間全家門市。`);
-    } else {
-        setFoodHunterStatus(`附近共找到 ${allStores.length} 間全家門市，其中 ${availableStoreCount} 間有友善食光商品；${displayText}。`);
-    }
-}
-
-async function loadFoodHunterInventory(latitude, longitude, label) {
-    setFoodHunterStatus(`正在查詢${label || '附近'}門市庫存…`);
-    showFoodHunterEmpty('正在取得即時庫存…');
-    try {
-        const response = await fetch(`${FOOD_HUNTER_WORKER_URL}/familymart/inventory`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ latitude, longitude })
-        });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error || '查詢失敗');
-        renderFoodHunterInventory(payload.stores, { inventoryAvailable: payload.inventoryAvailable !== false });
-    } catch (error) {
-        setFoodHunterStatus(error.message || '即時庫存服務暫時無法使用。');
-        showFoodHunterEmpty('目前無法取得庫存，請稍後再試。');
-    }
-}
-
-async function searchFoodHunterStores() {
-    const input = document.getElementById('food-hunter-query');
-    const query = input ? input.value.trim() : '';
-    if (query.length < 2) {
-        setFoodHunterStatus('請輸入至少 2 個字元。');
-        return;
-    }
-    setFoodHunterStatus('正在搜尋全家門市…');
-    showFoodHunterEmpty('正在搜尋門市…');
-    try {
-        const response = await fetch(`${FOOD_HUNTER_WORKER_URL}/familymart/stores?q=${encodeURIComponent(query)}`);
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error || '搜尋失敗');
-        const stores = Array.isArray(payload.stores) ? payload.stores : [];
-        if (!stores.length) {
-            setFoodHunterStatus('找不到符合的全家門市。');
-            showFoodHunterEmpty('請嘗試較短的門市名稱或地址關鍵字。');
-            return;
-        }
-        const results = document.getElementById('food-hunter-results');
-        results.replaceChildren();
-        stores.forEach(store => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'food-store-card';
-            button.style.cssText = 'width:100%;text-align:left;color:inherit;display:block;cursor:pointer;';
-            const name = document.createElement('div');
-            name.className = 'food-store-name';
-            name.textContent = store.name;
-            const address = document.createElement('div');
-            address.className = 'food-store-address';
-            address.textContent = store.address;
-            button.append(name, address);
-            button.addEventListener('click', () => loadFoodHunterInventory(store.latitude, store.longitude, store.name));
-            results.appendChild(button);
-        });
-        setFoodHunterStatus(`找到 ${stores.length} 間門市，點選門市查看附近即時庫存。`);
-    } catch (error) {
-        setFoodHunterStatus(error.message || '門市搜尋暫時無法使用。');
-        showFoodHunterEmpty('目前無法搜尋門市，請稍後再試。');
-    }
-}
-
-function findFoodHunterNearby() {
-    if (!navigator.geolocation) {
-        setFoodHunterStatus('此裝置不支援定位功能。');
-        return;
-    }
-    setFoodHunterStatus('正在取得目前位置…');
-    navigator.geolocation.getCurrentPosition(
-        position => loadFoodHunterInventory(position.coords.latitude, position.coords.longitude, '附近'),
-        error => {
-            const message = error.code === 1 ? '定位權限未開啟，請允許定位後重試。' : '無法取得位置，請改用門市搜尋。';
-            setFoodHunterStatus(message);
-        },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 }
-    );
 }
 
 
@@ -3527,7 +3367,7 @@ function updateAddExerciseFab() {
     if (fab) fab.style.display = show ? 'block' : 'none';
     if (timerFab) {
         // 沒計時：懸浮鬧鐘只在紀錄訓練頁顯示（且受系統設定開關控制）。
-        // 計時中（含暫停）：膠囊在各分頁都顯示——日曆／單位換算／ｉ珍食／系統設定
+        // 計時中（含暫停）：膠囊在各分頁都顯示——日曆／單位換算／系統設定
         // 等次要頁也看得到剩餘時間，點了開計時器半窗；計時結束自動消失。
         const timerRunning = timerFab.classList.contains('is-running');
         timerFab.style.display = ((show && getAppSettings().showTimerFab) || timerRunning) ? 'flex' : 'none';
@@ -5997,6 +5837,640 @@ async function shareMonthlyTraining() {
   new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true});
   queue();
 })();
+</script>
+<script>
+/* ==========================================================================
+   健身紀錄分頁（2026-12-29）：「健身紀錄」空間內容搬進健身助手 Pro。
+   資料為健身紀錄空間現有紀錄（至 2026/12/28，共 274 筆）快照，
+   進入分頁時再合併本機 gym_history：同日期＋同部位以本機為準、
+   本機新增的紀錄一併顯示，之後在 Pro 儲存的訓練會直接出現在這裡。
+   統計／日曆（最左禮拜日）／成長曲線／InBody／紀錄搜尋篩選
+   與健身紀錄空間相同算法；圖表數值框停駐、點圖表外消失。
+   ========================================================================== */
+var GR_SNAPSHOT = [["2025-12-20","有氧","● 距離: 5.36 km\n● 時間: 34 分 08 秒\n● 配速: 6'22\"\n● 消耗: 362 kcal\n",0,0],["2025-12-22","練肩","● 啞鈴肩推: 18 kg x3組（每組8次）\n● 啞鈴正手划船: 16 kg x3組（每組8次）\n● 啞鈴側平舉: 8 kg x3組（每組8次）\n● 啞鈴前平舉: 8 kg x3組（每組8次）\n",1200,0],["2025-12-23","練胸","● 啞鈴臥推: 20 kg x3組（每組8次）\n● 啞鈴下斜臥推: 20 kg x3組（每組8次）\n● 啞鈴窄推: 20 kg x3組（每組8次）\n● 啞鈴飛鳥: 14 kg x3組（每組8次）\n",1776,0],["2025-12-25","有氧","● 距離: 4.39 km\n● 時間: 29 分 07 秒\n● 配速: 6'38\"\n● 消耗: 309 kcal\n",0,0],["2025-12-27","練肩","● 啞鈴肩推: 18 kg x3組（每組8次）\n● 啞鈴正手划船: 16 kg x3組（每組8次）\n● 啞鈴側平舉: 8 kg x3組（每組8次）\n● 啞鈴前平舉: 8 kg x3組（每組8次）\n",1200,0],["2025-12-29","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 14 kg x3組（每組8次）\n",960,0],["2025-12-30","練胸","● 啞鈴臥推: 20 kg x3組（每組8次）\n● 啞鈴下斜臥推: 20 kg x3組（每組8次）\n● 啞鈴窄推: 20 kg x3組（每組8次）\n● 啞鈴飛鳥: 14 kg x3組（每組8次）\n",1776,0],["2025-12-31","有氧","● 距離: 3 km\n● 時間: 33 分 00 秒\n● 配速: 11'00\"\n● 消耗: 215 kcal\n",0,0],["2026-01-03","練肩","● 啞鈴肩推: 18 kg x3組（每組8次）\n● 啞鈴正手划船: 18 kg x3組（每組8次）\n● 啞鈴側平舉: 8 kg x3組（每組8次）\n● 啞鈴前平舉: 8 kg x3組（每組8次）\n",1248,0],["2026-01-05","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-01-06","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-01-07","有氧","● 距離: 2.25 km\n● 時間: 12 分 00 秒\n● 配速: 5'20\"\n● 消耗: 150 kcal\n",0,0],["2026-01-10","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",720,0],["2026-01-10","練腹","● 強力跨越: 10 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,126],["2026-01-10","有氧","● 距離: 4 km\n● 時間: 29 分 00 秒\n● 配速: 7'15\"\n● 消耗: 261 kcal\n",0,0],["2026-01-14","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-01-19","練胸","● 啞鈴臥推: 22 kg x3組（每組8次）\n● 啞鈴下斜臥推: 22 kg x3組（每組8次）\n● 啞鈴窄推: 22 kg x3組（每組8次）\n● 啞鈴飛鳥: 15 kg x3組（每組8次）\n",1944,0],["2026-01-21","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-01-24","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-01-27","練肩","● 啞鈴肩推: 18 kg x3組（每組8次）\n● 啞鈴正手划船: 18 kg x3組（每組8次）\n● 啞鈴側平舉: 8 kg x3組（每組8次）\n● 啞鈴前平舉: 8 kg x3組（每組8次）\n",1248,0],["2026-02-01","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-02-02","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 16 kg x3組（每組8次）\n",1104,0],["2026-02-03","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-02-04","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴下斜臥推: 22 kg x3組（每組8次）\n● 啞鈴窄推: 17 kg x3組（每組8次）\n● 啞鈴飛鳥: 12 kg x3組（每組8次）\n",1824,0],["2026-02-15","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-02-21","練胸","● 啞鈴臥推: 15 kg x3組（每組8次）\n● 啞鈴下斜臥推: 15 kg x3組（每組8次）\n",720,0],["2026-02-27","練肩","● 啞鈴肩推: 17.5 kg x3組（每組8次）\n● 啞鈴正手划船: 17.5 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n● 啞鈴前平舉: 7.5 kg x3組（每組8次）\n",1200,0],["2026-02-28","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 17.5 kg x3組（每組8次）\n",900,0],["2026-03-02","有氧","● 距離: 4.5 km\n● 時間: 25 分 43 秒\n● 配速: 5'43\"\n● 消耗: 269 kcal\n",0,0],["2026-03-03","練胸","● 啞鈴臥推: 19 kg x3組（每組8次）\n",456,0],["2026-03-03","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-03-07","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-03-09","練肩","● 啞鈴肩推: 21 kg x3組（每組8次）\n● 啞鈴正手划船: 21 kg x3組（每組8次）\n● 啞鈴側平舉: 7 kg x3組（每組8次）\n● 啞鈴前平舉: 7 kg x3組（每組8次）\n",1344,0],["2026-03-11","有氧","● 距離: 2 km\n● 時間: 12 分 00 秒\n● 配速: 6'00\"\n● 消耗: 125 kcal\n",0,0],["2026-03-11","練胸","● 啞鈴臥推: 21 kg x3組（每組8次）\n● 啞鈴下斜臥推: 21 kg x3組（每組8次）\n● 啞鈴窄推: 21 kg x3組（每組8次）\n● 啞鈴飛鳥: 11 kg x3組（每組8次）\n",1776,0],["2026-03-12","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 17 kg x3組（每組8次）\n",888,0],["2026-03-12","練腹","● 強力跨越: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,96],["2026-03-17","練胸","● 啞鈴臥推: 26.5 kg x3組（每組8次）\n● 啞鈴下斜臥推: 21 kg x3組（每組8次）\n● 啞鈴窄推: 21 kg x3組（每組8次）\n",1644,0],["2026-03-18","練肩","● 啞鈴肩推: 21 kg x3組（每組8次）\n● 啞鈴正手划船: 21 kg x3組（每組8次）\n● 啞鈴側平舉: 7 kg x3組（每組8次）\n",1176,0],["2026-03-21","有氧","● 距離: 10.38 km\n● 時間: 1 時 06 分 31 秒\n● 配速: 6'24\"\n● 消耗: 695 kcal\n",0,0],["2026-03-24","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-03-25","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n",480,0],["2026-03-25","練肩","● 啞鈴側平舉: 7 kg x3組（每組8次）\n● 啞鈴前平舉: 7 kg x3組（每組8次）\n",336,0],["2026-03-28","有氧","● 距離: 10.39 km\n● 時間: 1 時 24 分 53 秒\n● 配速: 8'10\"\n● 消耗: 752 kcal\n",0,0],["2026-03-30","練胸","● 啞鈴臥推: 23.5 kg x3組（每組8次）\n● 啞鈴下斜臥推: 21 kg x3組（每組8次）\n● 啞鈴窄推: 21 kg x3組（每組8次）\n",1572,0],["2026-04-01","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-04-07","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式: 15 reps x3\n",0,225],["2026-04-08","練臂","● 啞鈴彎舉: 7 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 7 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 14 kg x3組（每組8次）\n",672,0],["2026-04-08","HIIT","● 時間: 20 分 0 秒\n● 消耗: 213 kcal\n",0,0],["2026-04-11","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n● 啞鈴前平舉: 7.5 kg x3組（每組8次）\n",1320,0],["2026-04-11","有氧","● 距離: 6 km\n● 時間: 62 分 00 秒\n● 配速: 10'20\"\n● 消耗: 397 kcal\n",0,0],["2026-04-13","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-04-16","練腹","● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,96],["2026-04-18","有氧","● 距離: 10 km\n● 時間: 1 時 10 分 11 秒\n● 配速: 7'01\"\n● 消耗: 621 kcal\n",0,0],["2026-04-23","練腹","● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,96],["2026-05-07","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n",960,0],["2026-05-07","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n",600,0],["2026-05-08","有氧","● 距離: 4 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 11'15\"\n● 消耗: 499 kcal\n",0,0],["2026-05-09","練臂","● 啞鈴彎舉: 7 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 7 kg x3組（每組8次）\n",336,0],["2026-05-09","練腿","● 啞鈴深蹲: 50 kg x3組（每組8次）\n",1200,0],["2026-05-12","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式: 20 reps x3\n● 俯撐登山跑: 60 秒\n",0,240],["2026-05-18","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴下斜臥推: 20 kg x3組（每組8次）\n",1200,0],["2026-05-21","練腿","● 啞鈴深蹲: 70 kg x3組（每組8次）\n● 分腿蹲: 36 kg x3組（每組8次）\n",2544,0],["2026-05-23","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 20 kg x3組（每組8次）\n",1200,0],["2026-05-24","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-05-24","有氧","● 距離: 3.27 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 13'46\"\n● 消耗: 417 kcal\n",0,0],["2026-05-25","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,216],["2026-05-28","練腿","● 分腿蹲: 45 kg x3組（每組8次）\n● 啞鈴硬舉: 90 kg x3組（每組8次）\n",3240,0],["2026-06-01","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 15 kg x3組（每組8次）\n● 啞鈴飛鳥: 10 kg x3組（每組8次）\n",1200,0],["2026-06-01","有氧","● 距離: 2.2 km\n● 坡度: 15%\n● 時間: 32 分 00 秒\n● 配速: 14'33\"\n● 消耗: 282 kcal\n",0,0],["2026-06-02","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 6 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 9 kg x3組（每組8次）\n",600,0],["2026-06-02","有氧","● 距離: 3.32 km\n● 坡度: 15%\n● 時間: 46 分 00 秒\n● 配速: 13'51\"\n● 消耗: 423 kcal\n",0,0],["2026-06-03","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 6.5 kg x3組（每組8次）\n",1116,0],["2026-06-03","有氧","● 距離: 2.2 km\n● 坡度: 15%\n● 時間: 34 分 00 秒\n● 配速: 15'27\"\n● 消耗: 284 kcal\n",0,0],["2026-06-06","有氧","● 距離: 3.8 km\n● 坡度: 15%\n● 時間: 54 分 00 秒\n● 配速: 14'13\"\n● 消耗: 501 kcal\n",0,0],["2026-06-08","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 sec\n",0,216],["2026-06-08","有氧","● 距離: 2.1 km\n● 坡度: 15%\n● 時間: 32 分 00 秒\n● 配速: 15'14\"\n● 消耗: 279 kcal\n",0,0],["2026-06-10","有氧","● 距離: 3.2 km\n● 坡度: 15%\n● 時間: 46 分 30 秒\n● 配速: 14'32\"\n● 消耗: 423 kcal\n",0,0],["2026-06-12","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n● 啞鈴窄推: 20 kg x3組（每組8次）\n",1560,0],["2026-06-12","有氧","● 距離: 2.3 km\n● 坡度: 15%\n● 時間: 34 分 00 秒\n● 配速: 14'47\"\n● 消耗: 305 kcal\n",0,0],["2026-06-13","練腿","● 啞鈴分腿蹲: 25 kg x3組（每組8次）\n● 腿推機高腳位: 80 kg x3組（每組8次）\n● 腿推機寬腳位: 80 kg x3組（每組8次）\n",4440,0],["2026-06-14","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-06-14","有氧","● 距離: 2.65 km\n● 坡度: 15%\n● 時間: 40 分 00 秒\n● 配速: 15'06\"\n● 消耗: 352 kcal\n",0,0],["2026-06-15","有氧","● 距離: 3.15 km\n● 坡度: 15%\n● 時間: 47 分 00 秒\n● 配速: 14'55\"\n● 消耗: 418 kcal\n",0,0],["2026-06-22","練胸","● 槓鈴臥推: 60 kg x3組（每組8次）\n● 槓鈴上斜臥推: 30 kg x3組（每組8次）\n",2160,0],["2026-06-22","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n",0,180],["2026-06-23","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",720,0],["2026-06-23","有氧","● 距離: 2.05 km\n● 坡度: 15%\n● 時間: 31 分 00 秒\n● 配速: 15'07\"\n● 消耗: 272 kcal\n",0,0],["2026-06-26","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-06-26","有氧","● 距離: 3.6 km\n● 坡度: 15%\n● 時間: 50 分 00 秒\n● 配速: 13'53\"\n● 消耗: 474 kcal\n",0,0],["2026-06-28","練腿","● 啞鈴硬舉: 50 kg x3組（每組8次）\n● 啞鈴分腿蹲: 25 kg x3組（每組8次）\n",1800,0],["2026-06-28","練腹","● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式（簡）: 20 reps x3\n",0,150],["2026-06-28","有氧","● 距離: 3.7 km\n● 坡度: 15%\n● 時間: 51 分 00 秒\n● 配速: 13'47\"\n● 消耗: 486 kcal\n",0,0],["2026-06-30","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 15 kg x3組（每組8次）\n",960,0],["2026-06-30","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n\n【備註】: 強力跨越負重5公斤啞鈴",0,180],["2026-06-30","有氧","● 距離: 3.6 km\n● 坡度: 15%\n● 時間: 50 分 00 秒\n● 配速: 13'53\"\n● 消耗: 474 kcal\n",0,0],["2026-07-02","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-07-03","有氧","● 距離: 3.7 km\n● 坡度: 15%\n● 時間: 51 分 00 秒\n● 配速: 13'47\"\n● 消耗: 486 kcal\n",0,0],["2026-07-03","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 15 kg x3組（每組8次）\n",840,0],["2026-07-04","練腿","● 啞鈴硬舉: 50 kg x3組（每組8次）\n● 啞鈴分腿蹲: 20 kg x3組（每組8次）\n",1680,0],["2026-07-04","練腹","● 滾輪捲腹: 30 reps x3\n● 單槓螺旋式（簡）: 20 reps x3\n",0,150],["2026-07-05","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1020,0],["2026-07-05","練腹","● 強力跨越: 25 reps x3\n● 仰臥捲腹: 25 reps x3\n",0,150],["2026-07-09","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 6.5 kg x3組（每組8次）\n● 啞鈴前平舉: 6.5 kg x3組（每組8次）\n",792,0],["2026-07-10","練腿","● 腿推機高腳位: 80 kg x3組（每組8次）\n● 腿推機寬腳位: 80 kg x3組（每組8次）\n",3840,0],["2026-07-10","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n",480,0],["2026-07-10","有氧","● 距離: 2.2 km\n● 坡度: 15%\n● 時間: 31 分 00 秒\n● 配速: 14'05\"\n● 消耗: 290 kcal\n",0,0],["2026-07-11","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 15 kg x3組（每組8次）\n",960,0],["2026-07-11","練腹","● 仰臥捲腹: 25 reps x3\n● 單槓螺旋式: 10 sec\n",0,75],["2026-07-11","有氧","● 距離: 4 km\n● 坡度: 15%\n● 時間: 49 分 00 秒\n● 配速: 12'15\"\n● 消耗: 519 kcal\n",0,0],["2026-07-18","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 10 kg x3組（每組8次）\n",1200,0],["2026-07-18","練腹","● 滾輪捲腹: 25 reps x3\n● 單槓螺旋式（簡）: 20 reps x3\n",0,135],["2026-07-19","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 15 kg x3組（每組8次）\n",960,0],["2026-07-19","練腹","● 強力跨越: 25 reps x3\n● 仰臥捲腹: 25 reps x3\n\n【備註】: 強力跨越負重5公斤啞鈴、仰臥捲腹負重10公斤啞鈴",0,150],["2026-07-21","練腿","● 槓鈴硬舉: 90 kg x3組（每組8次）\n● 沙包分腿蹲: 46 kg x3組（每組8次）\n",3264,0],["2026-07-21","練臂","● 啞鈴彎舉: 6 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 6 kg x3組（每組8次）\n",288,0],["2026-07-21","有氧","● 距離: 2.6 km\n● 坡度: 15%\n● 時間: 38 分 00 秒\n● 配速: 14'37\"\n● 消耗: 339 kcal\n",0,0],["2026-07-22","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴俯身飛鳥: 6 kg x3組（每組8次）\n",1104,0],["2026-07-22","練腹","● 站姿滾輪捲腹: 12 reps x3\n● 單槓螺旋式: 10 reps x3\n",0,66],["2026-07-24","練腹","● 強力跨越: 25 reps x3\n● 仰臥捲腹: 25 reps x3\n\n【備註】: 仰臥捲腹負重15kg、強力跨越單手負重7.5kg",0,150],["2026-07-24","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-07-24","有氧","● 距離: 4 km\n● 坡度: 15%\n● 時間: 55 分 00 秒\n● 配速: 13'45\"\n● 消耗: 518 kcal\n",0,0],["2026-07-27","練腹","● 側捲腹: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式（簡）: 20 reps x3\n● 俯臥登山跑: 60 sec x3\n",0,240],["2026-07-27","練腿","● 啞鈴硬舉: 40 kg x3組（每組8次）\n● 啞鈴分腿蹲: 20 kg x3組（每組8次）\n",1440,0],["2026-07-29","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴俯身飛鳥: 7.5 kg x3組（每組8次）\n",1260,0],["2026-07-29","練腹","● 滾輪捲腹: 30 下 x3\n",0,90],["2026-07-30","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-07-30","練腹","● 強力跨越: 30 下 x3\n● 仰臥捲腹: 30 下 x3\n\n【備註】: 強力跨越單手負重7.5kg",0,180],["2026-07-30","有氧","● 距離: 4 km\n● 坡度: 15%\n● 時間: 55 分 00 秒\n● 配速: 13'45\"\n● 消耗: 518 kcal\n",0,0],["2026-08-02","練腿","● 啞鈴硬舉: 40 kg x3組（每組8次）\n● 啞鈴分腿蹲: 20 kg x3組（每組8次）\n",1440,0],["2026-08-02","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-08-03","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-08-03","練腹","● 滾輪捲腹: 25 下 x3\n● 單槓螺旋式（簡）: 25 下 x3\n",0,150],["2026-08-04","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1020,0],["2026-08-04","練腹","● 強力跨越: 30 下 x3\n● 仰臥捲腹: 30 下 x3\n\n【備註】: 強力跨越負重5公斤啞鈴",0,180],["2026-08-04","有氧","● 距離: 2.5 km\n● 坡度: 15%\n● 時間: 35 分 00 秒\n● 配速: 14'00\"\n● 消耗: 329 kcal\n",0,0],["2026-08-05","練腹","● 滾輪捲腹: 30 下 x3\n● 側身抬腹: 20 下 x4\n",0,170],["2026-08-06","練腿","● 啞鈴硬舉: 30 kg x3組（每組8次）\n● 啞鈴分腿蹲: 15 kg x4組（每組8次）\n",1200,0],["2026-08-06","練胸","● 伏地挺身: 25 下 x6\n● 鑽石伏地挺身: 25 下 x4\n",0,250],["2026-08-08","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-08-08","練肩","● 啞鈴側平舉: 10 kg x3組（每組8次）\n",240,0],["2026-08-09","練腹","● 仰臥捲腹: 30 下 x3\n● 側身抬腹: 20 下 x3\n● 平板撐轉體: 40 下 x3\n",0,270],["2026-08-09","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 伏地挺身: 30 下 x3\n",720,90],["2026-08-11","練肩","● 啞鈴肩推: 15 kg x3組（每組8次）\n● 啞鈴正手划船: 15 kg x3組（每組8次）\n",720,0],["2026-08-11","練腹","● 強力跨越: 30 下 x3\n● 滾輪捲腹: 30 下 x3\n",0,180],["2026-08-13","練腿","● 啞鈴硬舉: 30 kg x3組（每組8次）\n● 啞鈴分腿蹲: 15 kg x4組（每組8次）\n",1200,0],["2026-08-13","練臂","● 啞鈴彎舉: 9 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 9 kg x3組（每組8次）\n",432,0],["2026-08-16","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴下斜臥推: 25 kg x3組（每組8次）\n",1260,0],["2026-08-16","練腹","● 強力跨越: 30 下 x3組\n● 仰臥捲腹: 30 下 x3組\n\n【備註】: 各姿勢負重7.5公斤啞鈴",0,180],["2026-08-17","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-08-17","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 25 下 x3組\n",0,150],["2026-08-20","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-08-21","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-08-21","練腹","● 強力跨越: 30 下 x3組\n● 仰臥捲腹: 30 下 x3組\n\n【備註】: 各負重7.5公斤啞鈴",0,180],["2026-08-21","有氧","● 距離: 3.4 km\n● 坡度: 15%\n● 時間: 51 分 00 秒\n● 配速: 15'00\"\n● 消耗: 451 kcal\n",0,0],["2026-08-22","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1260,0],["2026-08-22","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-08-24","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-08-24","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-08-25","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-08-25","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n\n【備註】: 各負重7.5公斤啞鈴",0,150],["2026-08-26","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1260,0],["2026-08-26","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 25 下 x3組\n",0,150],["2026-08-28","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-08-28","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-08-28","有氧","● 距離: 5 km\n● 坡度: 12%\n● 時間: 55 分 00 秒\n● 配速: 11'00\"\n● 消耗: 557 kcal\n",0,0],["2026-08-29","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-08-29","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n\n【備註】: 各負重5公斤啞鈴",0,150],["2026-08-29","有氧","● 距離: 4.2 km\n● 坡度: 12%\n● 時間: 49 分 00 秒\n● 配速: 11'40\"\n● 消耗: 471 kcal\n",0,0],["2026-08-31","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-08-31","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1260,0],["2026-09-02","練腿","● 槓鈴蹲舉: 90 kg x3組（每組8次）\n● 沙包分腿蹲: 35 kg x3組（每組8次）\n",3000,0],["2026-09-02","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 8 kg x3組（每組8次）\n",384,0],["2026-09-06","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n",1200,0],["2026-09-06","練腹","● 強力跨越: 30 下 x3組\n● 仰臥捲腹: 30 下 x3組\n",0,180],["2026-09-10","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-09-11","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-09-11","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-09-12","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n",1200,0],["2026-09-12","練腹","● 滾輪捲腹: 20 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,120],["2026-09-12","有氧","● 距離: 3.2 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 14'04\"\n● 消耗: 422 kcal\n",0,0],["2026-09-13","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-09-13","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-09-15","練腿","● 槓鈴蹲舉: 80 kg x4組（每組8次）\n● 槓鈴硬舉: 100 kg x3組（每組8次）\n",4960,0],["2026-09-15","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 8 kg x3組（每組8次）\n",384,0],["2026-09-16","練胸","● 啞鈴臥推: 28 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n",1152,0],["2026-09-16","練腹","● 側身抬腹: 20 下 x3組\n● 站姿滾輪捲腹（回彈）: 12 下 x3組\n",0,96],["2026-09-20","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-09-20","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-09-21","練腿","● 槓鈴蹲舉: 80 kg x4組（每組8次）\n● 槓鈴硬舉: 100 kg x3組（每組8次）\n",4960,0],["2026-09-21","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 8 kg x3組（每組8次）\n",384,0],["2026-09-23","練腹","● 側身抬腹: 20 下 x3組\n● 站姿滾輪捲腹（回彈）: 12 下 x3組\n",0,96],["2026-09-23","練胸","● 啞鈴臥推: 28 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n",1152,0],["2026-09-24","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n",480,0],["2026-09-24","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-09-26","練腿","● 腿推機寬腳位: 100 kg x3組（每組8次）\n● 腿推機正常腳位: 100 kg x3組（每組8次）\n",4800,0],["2026-09-26","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-09-26","有氧","● 距離: 2 km\n● 坡度: 0%\n● 時間: 14 分 00 秒\n● 配速: 7'00\"\n● 消耗: 141 kcal\n",0,0],["2026-09-27","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1200,0],["2026-09-27","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-09-28","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n",960,0],["2026-09-28","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-09-29","練腿","● 槓鈴蹲舉: 90 kg x4組（每組8次）\n● 槓鈴硬舉: 90 kg x3組（每組8次）\n",5040,0],["2026-09-29","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 8 kg x3組（每組8次）\n",384,0],["2026-10-02","有氧","● 距離: 10 km\n● 坡度: 0%\n● 時間: 1 時 03 分 29 秒\n● 配速: 6'21\"\n● 消耗: 698 kcal\n",0,0],["2026-10-06","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1200,0],["2026-10-06","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-10-07","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-10-07","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-10-10","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-10-10","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-10-11","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1200,0],["2026-10-11","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-10-12","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-10-12","有氧","● 距離: 3 km\n● 坡度: 0%\n● 時間: 18 分 00 秒\n● 配速: 6'00\"\n● 消耗: 208 kcal\n",0,0],["2026-10-14","干城盃","【備註】: 集訓",0,0],["2026-10-15","干城盃","【備註】: 集訓",0,0],["2026-10-17","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1200,0],["2026-10-17","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-10-17","有氧","● 距離: 3.3 km\n● 坡度: 15%\n● 時間: 46 分 30 秒\n● 配速: 14'05\"\n● 消耗: 435 kcal\n",0,0],["2026-10-19","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",1080,0],["2026-10-19","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-10-20","干城盃","【備註】: 集訓",0,0],["2026-10-21","干城盃","【備註】: 集訓",0,0],["2026-10-22","干城盃","【備註】: 集訓",0,0],["2026-10-23","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 25 kg x3組（每組8次）\n",1320,0],["2026-10-23","練腹","● 側身抬腹: 20 下 x3組\n● 站姿滾輪捲腹: 10 下 x3組\n",0,90],["2026-10-23","有氧","● 距離: 3.2 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 14'04\"\n● 消耗: 422 kcal\n",0,0],["2026-10-26","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",1200,0],["2026-10-26","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-10-26","有氧","● 距離: 3.3 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 13'38\"\n● 消耗: 433 kcal\n",0,0],["2026-10-27","干城盃","【備註】: 集訓",0,0],["2026-10-28","干城盃","【備註】: 集訓",0,0],["2026-10-29","干城盃","【備註】: 集訓",0,0],["2026-10-31","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 25 kg x3組（每組8次）\n",1320,0],["2026-10-31","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n",960,0],["2026-11-01","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-11-03","干城盃","【備註】: 集訓",0,0],["2026-11-04","干城盃","【備註】: 集訓",0,0],["2026-11-05","干城盃","【備註】: 集訓",0,0],["2026-11-11","干城盃","【備註】: 集訓",0,0],["2026-11-12","干城盃","【備註】: 集訓",0,0],["2026-11-15","有氧","● 距離: 10 km\n● 坡度: 0%\n● 時間: 2 時 26 分 00 秒\n● 配速: 14'36\"\n● 消耗: 475 kcal\n",0,0],["2026-11-18","練胸","● 啞鈴臥推: 20 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 14 kg x3組（每組8次）\n",816,0],["2026-11-18","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n",480,0],["2026-11-20","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-11-20","練腿","● 腿推機寬腳位: 100 kg x3組（每組8次）\n● 腿推機正常腳位: 120 kg x3組（每組8次）\n",5280,0],["2026-11-20","練臂","● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",240,0],["2026-11-24","練胸","● 啞鈴臥推: 22.5 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 22.5 kg x3組（每組8次）\n",1080,0],["2026-11-24","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",600,0],["2026-11-25","陸軍盃","【備註】: 集訓",0,0],["2026-11-26","陸軍盃","【備註】: 集訓",0,0],["2026-11-27","陸軍盃","【備註】: 集訓",0,0],["2026-11-30","陸軍盃","【備註】: 集訓",0,0],["2026-12-02","陸軍盃","【備註】: 集訓",0,0],["2026-12-06","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1080,0],["2026-12-06","練肩","● 啞鈴肩推: 15 kg x3組（每組8次）\n● 啞鈴正手划船: 15 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",840,0],["2026-12-06","練腹","● 仰臥捲腹: 25 下 x3組\n● 站姿滾輪捲腹: 12 下 x3組\n",0,111],["2026-12-09","練腿","● 槓鈴蹲舉: 110 kg x3組（每組8次）\n● 槓鈴硬舉: 80 kg x3組（每組8次）\n",4560,0],["2026-12-09","練肩","● 啞鈴正手划船: 20 kg x3組（每組8次）\n",480,0],["2026-12-13","有氧","● 距離: 10 km\n● 坡度: 0%\n● 時間: 2 時 00 分 00 秒\n● 配速: 12'00\"\n● 消耗: 446 kcal\n",0,0],["2026-12-14","練胸","● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n● 槓鈴臥推: 70 kg x3組（每組8次）\n",2160,0],["2026-12-14","練肩","● 啞鈴肩推: 16 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",984,0],["2026-12-14","練腹","● 強力跨越: 30 下 x3組\n",0,90],["2026-12-18","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-12-18","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-12-19","練胸","● 史密斯胸推: 75 kg x4組（每組8次）\n",2400,0],["2026-12-19","練肩","● 啞鈴側平舉: 6 kg x3組（每組8次）\n● 史密斯肩推: 30 kg x3組（每組8次）\n● 繩索划船: 67.5 kg x3組（每組8次）\n",2484,0],["2026-12-19","練腹","● 仰臥捲腹: 25 下 x3組\n",0,75],["2026-12-26","練胸","● 啞鈴臥推: 20 kg x3組（每組12次）\n",720,0],["2026-12-26","練肩","● 啞鈴側平舉: 5 kg x3組（每組10次）\n",150,0],["2026-12-28","練肩","● 啞鈴側平舉: 6 kg x3組（每組8次）\n● 史密斯肩推: 25 kg x3組（每組8次）\n",744,0],["2026-12-28","練胸","● 啞鈴臥推: 24 kg x3組（每組10次）\n● 蝴蝶機: 37.5 kg x3組（每組8次）\n",1620,0],["2026-12-28","練腹","● 仰臥捲腹: 25 下 x3組\n",0,75]];
+var GR_INBODY = [{"measuredAt":"2026-07-28T16:02:01","device":"InBody 270","weight":65.9,"skeletalMuscle":33.8,"bodyFatMass":6.8,"bmi":22.9,"bodyFatPct":10.3,"bmr":1647,"score":85,"waistHipRatio":0.75,"visceralFatLevel":1,"totalBodyWater":43.4,"protein":11.8,"minerals":3.91,"smi":8.8,"rightArmMuscle":3.28,"leftArmMuscle":3.18,"trunkMuscle":25.5,"rightLegMuscle":9.37,"leftLegMuscle":9.46,"rightArmFat":0.2,"leftArmFat":0.3,"trunkFat":2.9,"rightLegFat":1.2,"leftLegFat":1.2},{"measuredAt":"2026-12-20T14:18:15","device":"InBody 270","weight":67.2,"skeletalMuscle":34.8,"bodyFatMass":6.3,"bmi":23.4,"bodyFatPct":9.4,"bmr":1686,"score":87,"waistHipRatio":0.74,"visceralFatLevel":1,"totalBodyWater":44.7,"protein":12.2,"minerals":4.03,"smi":9.1,"rightArmMuscle":3.37,"leftArmMuscle":3.32,"trunkMuscle":26,"rightLegMuscle":9.56,"leftLegMuscle":9.8,"rightArmFat":0.2,"leftArmFat":0.2,"trunkFat":2.6,"rightLegFat":1.1,"leftLegFat":1.2}];
+var GR_COLORS = { '練胸':'#FF3B30', '練肩':'#FF9500', '練臂':'#4CD964', '練腹':'#AF52DE', '練腿':'#008080', '有氧':'#5AC8FA', 'HIIT':'#5856D6', '干城盃':'#7C6EE6', '陸軍盃':'#7C6EE6' };
+var GR_TITLES = ['練胸','練肩','練臂','練腹','練腿','有氧','HIIT','干城盃','陸軍盃'];
+var GR_WEEKDAYS = ['日','一','二','三','四','五','六'];
+var GR = { tab:'overview', workouts:[], series:[], stats:null, charts:{},
+    calCursor:null, calSelected:'', growthKey:'', compareKey:'', range:0,
+    query:'', titleFilter:'', shown:60, inbodyMetric:'weight' };
+
+function grEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function grParseDate(s){ var p = String(s).split('-').map(Number); return new Date(p[0]||1970, (p[1]||1)-1, p[2]||1); }
+function grKey(dt){ var p = function(n){ return String(n).padStart(2,'0'); }; return dt.getFullYear() + '-' + p(dt.getMonth()+1) + '-' + p(dt.getDate()); }
+function grFmtDate(s){ var d = grParseDate(s); return d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate() + '（週' + GR_WEEKDAYS[d.getDay()] + '）'; }
+function grFmtShort(s){ var d = grParseDate(s); return (d.getMonth()+1) + '/' + d.getDate(); }
+function grNum(n){ return Number(n).toLocaleString('zh-TW', { maximumFractionDigits: 2 }); }
+function grColor(title){ return GR_COLORS[title] || '#8E8E93'; }
+function grBadge(title){ return '<span class="gr-badge" style="background:' + grColor(title) + '">' + grEsc(title) + '</span>'; }
+
+function grLoadWorkouts(){
+    var map = {}, order = [];
+    GR_SNAPSHOT.forEach(function(r){
+        var w = { date:r[0], title:r[1], note:r[2]||'', totalWeight:r[3]||0, totalReps:r[4]||0 };
+        var k = w.date + '|' + w.title;
+        if (!map[k]) order.push(k);
+        map[k] = w;
+    });
+    var local = [];
+    try { local = (typeof getStoredJson === 'function') ? getStoredJson('gym_history', []) : JSON.parse(localStorage.getItem('gym_history') || '[]'); } catch(e){ local = []; }
+    if (Array.isArray(local)) local.forEach(function(item){
+        if (!item || !item.title || !item.start) return;
+        var date = String(item.start).slice(0,10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+        var ep = item.extendedProps || {};
+        var w = { date:date, title:String(item.title), note:ep.note || '', totalWeight:Number(ep.totalWeight) || 0, totalReps:Number(ep.totalReps) || 0 };
+        var k = w.date + '|' + w.title;
+        if (!map[k]) order.push(k);
+        map[k] = w; /* 本機同日同部位覆蓋快照（Pro 儲存即更新該筆） */
+    });
+    var list = order.map(function(k){ return map[k]; });
+    list.sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    return list;
+}
+
+function grNormalizeExercise(name){ return name.replace(/30°$/, '').replace(/（回彈）$/, '').trim(); }
+function grParseNote(note){
+    var logs = [];
+    String(note || '').split('\n').forEach(function(raw){
+        var line = raw.trim().replace(/^●\s*/, '');
+        if (!line || line.indexOf('【') === 0) return;
+        var m = line.match(/^([^:：]+)[:：]\s*(.+)$/);
+        if (!m) return;
+        var name = m[1].trim(), rest = m[2].trim(), v;
+        if (name === '距離'){ v = rest.match(/([\d.]+)\s*km/); if (v) logs.push({ exercise:'有氧距離', value:Number(v[1]), unit:'km' }); }
+        else if (name === '時間'){ v = rest.match(/(?:(\d+)\s*時\s*)?(\d+)\s*分\s*(\d+)\s*秒/);
+            if (v) logs.push({ exercise:'有氧時間', value:Math.round((Number(v[1]||0)*60 + Number(v[2]) + Number(v[3])/60)*100)/100, unit:'分鐘' }); }
+        else if (name === '配速'){ v = rest.match(/(\d+)'(\d+)"/); if (v) logs.push({ exercise:'配速', value:Number(v[1])*60 + Number(v[2]), unit:'秒/公里' }); }
+        else if (name === '消耗'){ v = rest.match(/([\d.]+)\s*kcal/); if (v) logs.push({ exercise:'消耗熱量', value:Number(v[1]), unit:'kcal' }); }
+        else if (name === '坡度'){ v = rest.match(/([\d.]+)\s*%/); if (v) logs.push({ exercise:'坡度', value:Number(v[1]), unit:'%' }); }
+        else {
+            var kg = rest.match(/([\d.]+)\s*kg\s*x\s*(\d+)\s*組/);
+            var reps = rest.match(/([\d.]+)\s*(?:下|reps|次)\s*x\s*(\d+)/);
+            var secs = rest.match(/([\d.]+)\s*(?:秒|sec)(?:\s*x\s*(\d+))?/);
+            if (kg) logs.push({ exercise:grNormalizeExercise(name), value:Number(kg[1]), unit:'kg' });
+            else if (reps) logs.push({ exercise:grNormalizeExercise(name), value:Number(reps[1]), unit:'下' });
+            else if (secs) logs.push({ exercise:grNormalizeExercise(name), value:Number(secs[1]), unit:'秒' });
+        }
+    });
+    return logs;
+}
+function grBuildSeries(workouts){
+    var map = {}, list = [];
+    workouts.forEach(function(w){
+        grParseNote(w.note).forEach(function(log){
+            var k = log.exercise + '|' + log.unit;
+            if (!map[k]){ map[k] = { exercise:log.exercise, unit:log.unit, title:w.title, points:[] }; list.push(map[k]); }
+            map[k].points.push({ date:w.date, value:log.value });
+        });
+    });
+    list.sort(function(a,b){ return b.points.length - a.points.length; });
+    return list;
+}
+function grAggregate(series){
+    var sumUnits = { 'km':1, '分鐘':1, 'kcal':1 }, byDate = {}, dates = [];
+    series.points.forEach(function(p){
+        if (!byDate[p.date]){ byDate[p.date] = []; dates.push(p.date); }
+        byDate[p.date].push(p.value);
+    });
+    dates.sort();
+    return dates.map(function(date){
+        var vals = byDate[date];
+        var value = sumUnits[series.unit]
+            ? Math.round(vals.reduce(function(s,v){ return s+v; },0)*100)/100
+            : Math.max.apply(null, vals);
+        return { date:date, ts:grParseDate(date).getTime(), value:value };
+    });
+}
+
+function grComputeStats(workouts){
+    var daySet = {}, days = [];
+    workouts.forEach(function(w){ if (!daySet[w.date]){ daySet[w.date] = 1; days.push(w.date); } });
+    days.sort();
+    var latest = days[days.length-1] || '', earliest = days[0] || '';
+    var today = new Date();
+    var monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay()+6) % 7));
+    var sunday = new Date(monday); sunday.setDate(sunday.getDate()+6);
+    var thisWeekDays = days.filter(function(d){ return d >= grKey(monday) && d <= grKey(sunday); }).length;
+    var longest = 0, run = 0, prev = '';
+    days.forEach(function(d){
+        if (prev){ var diff = Math.round((grParseDate(d)-grParseDate(prev))/86400000); run = diff === 1 ? run+1 : 1; }
+        else run = 1;
+        if (run > longest) longest = run;
+        prev = d;
+    });
+    var latestStreak = 0;
+    for (var i = days.length-1; i > 0; i--){
+        var dd = Math.round((grParseDate(days[i])-grParseDate(days[i-1]))/86400000);
+        if (dd === 1) latestStreak++; else break;
+    }
+    if (days.length) latestStreak += 1;
+    var byTitleMap = {}, byTitle = [];
+    workouts.forEach(function(w){
+        if (!byTitleMap[w.title]){ byTitleMap[w.title] = { title:w.title, count:0, days:{} }; byTitle.push(byTitleMap[w.title]); }
+        byTitleMap[w.title].count++; byTitleMap[w.title].days[w.date] = 1;
+    });
+    byTitle.forEach(function(t){ t.dayCount = Object.keys(t.days).length; });
+    byTitle.sort(function(a,b){ return b.count - a.count; });
+    var monthMap = {}, months = [];
+    workouts.forEach(function(w){
+        var k = w.date.slice(0,7);
+        if (!monthMap[k]){ monthMap[k] = { month:k, days:{}, volume:0, count:0 }; months.push(monthMap[k]); }
+        monthMap[k].days[w.date] = 1; monthMap[k].volume += w.totalWeight; monthMap[k].count++;
+    });
+    months.sort(function(a,b){ return a.month < b.month ? -1 : 1; });
+    var monthly = months.map(function(e){
+        return { month:e.month, label:e.month.slice(2,4) + '/' + Number(e.month.slice(5,7)) + '月',
+            days:Object.keys(e.days).length, volume:Math.round(e.volume), count:e.count };
+    });
+    var spanDays = earliest ? Math.max(1, Math.round((grParseDate(grKey(today))-grParseDate(earliest))/86400000)+1) : 0;
+    return { days:days, totalDays:days.length, spanDays:spanDays, latest:latest, earliest:earliest,
+        thisWeekDays:thisWeekDays, longestStreak:longest, latestStreak:latestStreak, byTitle:byTitle,
+        monthly:monthly, latestWorkouts:workouts.filter(function(w){ return w.date === latest; }),
+        totalVolume:workouts.reduce(function(s,w){ return s + w.totalWeight; },0) };
+}
+
+/* ---- 圖表（手寫 SVG，數值停駐、點圖表外消失） ---- */
+function grBarChart(id, data, valueKey, color, fmt){
+    var W = 340, H = 176, L = 36, R = 6, T = 10, B = 24;
+    var max = Math.max.apply(null, data.map(function(d){ return d[valueKey]; }).concat([1]));
+    var plotW = W-L-R, plotH = H-T-B, step = plotW / Math.max(data.length,1);
+    var barW = Math.min(30, step*0.62);
+    var last = data[data.length-1];
+    var readout = last ? last.month.replace('-','/') + ' · ' + fmt(last[valueKey]) : '';
+    GR.charts[id] = { type:'bar', readout:readout };
+    var s = '<div class="gr-readout" id="gr-readout-' + id + '">' + grEsc(readout) + '</div>';
+    s += '<div class="gr-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="長條圖">';
+    [0, .5, 1].forEach(function(f){
+        var y = T + plotH*(1-f), v = max*f;
+        s += '<line class="gr-grid" x1="' + L + '" y1="' + y + '" x2="' + (W-R) + '" y2="' + y + '"/>';
+        s += '<text class="gr-axis" x="' + (L-5) + '" y="' + (y+3) + '" text-anchor="end">' + grEsc(fmt(v, true)) + '</text>';
+    });
+    data.forEach(function(d, i){
+        var h = plotH * d[valueKey] / max, x = L + step*i + (step-barW)/2, y = T + plotH - h;
+        s += '<rect class="gr-bar" data-gr-chart="' + id + '" data-gr-text="' + grEsc(d.month.replace('-','/') + ' · ' + fmt(d[valueKey])) + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(h,1).toFixed(1) + '" rx="4" fill="' + color + '"/>';
+        if (i % 2 === 0 || i === data.length-1)
+            s += '<text class="gr-axis" x="' + (L + step*i + step/2).toFixed(1) + '" y="' + (H-8) + '" text-anchor="middle">' + grEsc(d.label) + '</text>';
+    });
+    s += '</svg></div>';
+    return s;
+}
+function grLineChart(id, points, comparePoints, color, unit, label, compareLabel, height){
+    var W = 340, H = height || 220, L = 40, R = 10, T = 12, B = 24;
+    var all = points.concat(comparePoints || []);
+    if (!all.length) return '<p class="gr-dim-text" style="margin-top:10px">無資料</p>';
+    var minTs = Math.min.apply(null, all.map(function(p){ return p.ts; }));
+    var maxTs = Math.max.apply(null, all.map(function(p){ return p.ts; }));
+    if (maxTs === minTs){ minTs -= 86400000; maxTs += 86400000; }
+    var vals = all.map(function(p){ return p.value; });
+    var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+    var pad = (maxV-minV)*0.12 || Math.max(Math.abs(maxV)*0.1, 1);
+    minV -= pad; maxV += pad;
+    var plotW = W-L-R, plotH = H-T-B;
+    var X = function(ts){ return L + plotW*(ts-minTs)/(maxTs-minTs); };
+    var Y = function(v){ return T + plotH*(1-(v-minV)/(maxV-minV)); };
+    var cmpByDate = {};
+    (comparePoints || []).forEach(function(p){ cmpByDate[p.date] = p.value; });
+    var reg = { type:'line', unit:unit, label:label, compareLabel:compareLabel || '',
+        pts:points.map(function(p){ return { x:X(p.ts), y:Y(p.value), date:p.date, value:p.value,
+            compare:(p.date in cmpByDate) ? cmpByDate[p.date] : null,
+            cy:(p.date in cmpByDate) ? Y(cmpByDate[p.date]) : null }; }) };
+    var lastP = points[points.length-1];
+    reg.readout = lastP ? grFmtDate(lastP.date) + ' · ' + label + ' ' + grNum(lastP.value) + (unit ? ' ' + unit : '') : '';
+    GR.charts[id] = reg;
+    var s = '<div class="gr-readout" id="gr-readout-' + id + '">' + grEsc(reg.readout) + '</div>';
+    s += '<div class="gr-chart"><svg class="gr-linechart" data-gr-chart="' + id + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + grEsc(label) + '曲線圖">';
+    [0, .5, 1].forEach(function(f){
+        var y = T + plotH*(1-f), v = minV + (maxV-minV)*f;
+        s += '<line class="gr-grid" x1="' + L + '" y1="' + y + '" x2="' + (W-R) + '" y2="' + y + '"/>';
+        s += '<text class="gr-axis" x="' + (L-5) + '" y="' + (y+3) + '" text-anchor="end">' + grNum(Math.round(v*100)/100) + '</text>';
+    });
+    for (var i = 0; i < 4; i++){
+        var ts = minTs + (maxTs-minTs)*i/3, d = new Date(ts);
+        s += '<text class="gr-axis" x="' + X(ts).toFixed(1) + '" y="' + (H-8) + '" text-anchor="' + (i===0?'start':i===3?'end':'middle') + '">' + (d.getFullYear()%100) + '/' + (d.getMonth()+1) + '</text>';
+    }
+    function path(pts){ return pts.map(function(p, i){ return (i?'L':'M') + X(p.ts).toFixed(1) + ' ' + Y(p.value).toFixed(1); }).join(' '); }
+    if (comparePoints && comparePoints.length)
+        s += '<path d="' + path(comparePoints) + '" fill="none" stroke="#5AC8FA" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>';
+    s += '<path d="' + path(points) + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    points.forEach(function(p){ s += '<circle cx="' + X(p.ts).toFixed(1) + '" cy="' + Y(p.value).toFixed(1) + '" r="2.4" fill="' + color + '"/>'; });
+    s += '<line class="gr-guide" id="gr-guide-' + id + '" x1="0" y1="' + T + '" x2="0" y2="' + (T+plotH) + '" style="display:none"/>';
+    s += '<circle id="gr-dotc-' + id + '" r="4" fill="#5AC8FA" stroke="#fff" stroke-width="1.5" style="display:none"/>';
+    s += '<circle id="gr-dot-' + id + '" r="4.5" fill="' + color + '" stroke="#fff" stroke-width="1.5" style="display:none"/>';
+    s += '</svg></div>';
+    return s;
+}
+function grClearPinned(){
+    Object.keys(GR.charts).forEach(function(id){
+        var c = GR.charts[id], r = document.getElementById('gr-readout-' + id);
+        if (r) r.textContent = c.readout || '';
+        ['gr-guide-','gr-dot-','gr-dotc-'].forEach(function(p){
+            var el = document.getElementById(p + id);
+            if (el) el.style.display = 'none';
+        });
+    });
+    document.querySelectorAll('.gr-bar.dim').forEach(function(b){ b.classList.remove('dim'); });
+}
+function grBindCharts(){
+    document.querySelectorAll('.gr-bar').forEach(function(bar){
+        bar.addEventListener('click', function(){
+            var id = bar.getAttribute('data-gr-chart');
+            var wrap = bar.closest('svg');
+            wrap.querySelectorAll('.gr-bar').forEach(function(b){ b.classList.toggle('dim', b !== bar); });
+            var r = document.getElementById('gr-readout-' + id);
+            if (r) r.textContent = bar.getAttribute('data-gr-text') || '';
+        });
+    });
+    document.querySelectorAll('svg.gr-linechart').forEach(function(svg){
+        var id = svg.getAttribute('data-gr-chart');
+        function pick(ev){
+            var c = GR.charts[id];
+            if (!c || !c.pts || !c.pts.length) return;
+            var rect = svg.getBoundingClientRect();
+            var x = (ev.clientX - rect.left) / rect.width * 340;
+            var best = c.pts[0];
+            c.pts.forEach(function(p){ if (Math.abs(p.x-x) < Math.abs(best.x-x)) best = p; });
+            var guide = document.getElementById('gr-guide-' + id);
+            var dot = document.getElementById('gr-dot-' + id);
+            var dotc = document.getElementById('gr-dotc-' + id);
+            if (guide){ guide.setAttribute('x1', best.x); guide.setAttribute('x2', best.x); guide.style.display = ''; }
+            if (dot){ dot.setAttribute('cx', best.x); dot.setAttribute('cy', best.y); dot.style.display = ''; }
+            if (dotc){
+                if (best.cy !== null){ dotc.setAttribute('cx', best.x); dotc.setAttribute('cy', best.cy); dotc.style.display = ''; }
+                else dotc.style.display = 'none';
+            }
+            var r = document.getElementById('gr-readout-' + id);
+            if (r){
+                var txt = grFmtDate(best.date) + ' · ' + c.label + ' ' + grNum(best.value) + (c.unit ? ' ' + c.unit : '');
+                if (best.compare !== null && c.compareLabel) txt += ' · ' + c.compareLabel + ' ' + grNum(best.compare) + (c.unit ? ' ' + c.unit : '');
+                r.textContent = txt;
+            }
+        }
+        svg.addEventListener('pointerdown', pick);
+        svg.addEventListener('pointermove', function(ev){ if (ev.pointerType === 'mouse' || ev.buttons) pick(ev); });
+    });
+}
+document.addEventListener('pointerdown', function(ev){
+    if (!ev.target.closest || !ev.target.closest('.gr-chart')) grClearPinned();
+}, true);
+
+/* ---- 各子分頁 ---- */
+function grInBodyLatest(){ return GR_INBODY.length ? GR_INBODY[GR_INBODY.length-1] : null; }
+function grFmtMeasuredAt(s){
+    var parts = String(s).split('T');
+    return grFmtDate(parts[0]) + ' ' + (parts[1] || '').slice(0,5);
+}
+function grInBodySummaryHtml(){
+    var latest = grInBodyLatest();
+    if (!latest) return '';
+    var items = [['體重', latest.weight, 'kg'], ['骨骼肌量', latest.skeletalMuscle, 'kg'],
+        ['體脂率', latest.bodyFatPct, '%'], ['InBody 分數', latest.score, '分']];
+    var s = '<section class="gr-panel"><div class="gr-row-between"><h2>InBody 身體組成</h2>' +
+        '<span class="gr-small">' + grEsc(grFmtMeasuredAt(latest.measuredAt)) + (latest.device ? ' · ' + grEsc(latest.device) : '') + '</span></div>';
+    s += '<div class="gr-tiles gr-tiles-4">' + items.map(function(it){
+        return '<div class="gr-tile"><div class="gr-tile-num">' + (it[1] == null ? '–' : grNum(it[1])) +
+            '<span class="gr-unit"> ' + it[2] + '</span></div><div class="gr-tile-label">' + it[0] + '</div></div>';
+    }).join('') + '</div>';
+    s += '<button type="button" class="gr-btn" onclick="grSetTab(\'inbody\')">詳細 →</button></section>';
+    return s;
+}
+function grOverviewHtml(){
+    var stats = GR.stats, s = grInBodySummaryHtml();
+    s += '<section class="gr-panel"><h2>每月訓練天數</h2>' +
+        grBarChart('monthDays', stats.monthly, 'days', '#007AFF', function(v, axis){ return axis ? String(Math.round(v)) : grNum(v) + ' 天'; }) + '</section>';
+    s += '<section class="gr-panel"><h2>每月訓練量（kg）</h2>' +
+        grBarChart('monthVolume', stats.monthly, 'volume', '#5AC8FA', function(v, axis){ return axis ? Math.round(v/1000) + 'k' : grNum(v) + ' kg'; }) + '</section>';
+    var maxTitle = Math.max.apply(null, stats.byTitle.map(function(t){ return t.count; }).concat([1]));
+    s += '<section class="gr-panel"><h2>各部位次數</h2>' + stats.byTitle.map(function(t){
+        return '<div class="gr-bar-row"><div class="gr-row-between"><span style="font-weight:800"><span class="gr-dot" style="background:' + grColor(t.title) + '"></span>' + grEsc(t.title) + '</span>' +
+            '<span class="gr-small">' + t.count + ' 次 · ' + t.dayCount + ' 天</span></div>' +
+            '<div class="gr-bar-track"><div class="gr-bar-fill" style="width:' + (t.count/maxTitle*100).toFixed(1) + '%;background:' + grColor(t.title) + '"></div></div></div>';
+    }).join('') + '</section>';
+    var prs = GR.series.filter(function(x){ return x.unit === 'kg' && x.points.length >= 3; }).slice(0, 8).map(function(x){
+        var vals = x.points.map(function(p){ return p.value; });
+        return { exercise:x.exercise, max:Math.max.apply(null, vals), first:vals[0], last:vals[vals.length-1], count:x.points.length };
+    });
+    s += '<section class="gr-panel"><h2>常用動作最佳重量</h2><ul class="gr-list">' + prs.map(function(p){
+        return '<li><div class="gr-row-between"><div style="min-width:0"><div style="font-weight:800">' + grEsc(p.exercise) + '</div>' +
+            '<div class="gr-small">' + grNum(p.first) + ' kg → 最近 ' + grNum(p.last) + ' kg · 練了 ' + p.count + ' 次</div></div>' +
+            '<div class="gr-num" style="font-size:1.12rem;font-weight:850;color:var(--primary);white-space:nowrap">' + grNum(p.max) + '<span class="gr-small"> kg</span></div></div></li>';
+    }).join('') + '</ul><button type="button" class="gr-btn" onclick="grSetTab(\'growth\')">成長曲線 →</button></section>';
+    return s;
+}
+
+function grCalendarHtml(){
+    var byDate = {};
+    GR.workouts.forEach(function(w){ (byDate[w.date] = byDate[w.date] || []).push(w); });
+    var latest = GR.stats.latest;
+    if (!GR.calCursor){ var d0 = grParseDate(latest); GR.calCursor = { y:d0.getFullYear(), m:d0.getMonth() }; }
+    if (!GR.calSelected) GR.calSelected = latest;
+    var cur = GR.calCursor;
+    var lead = new Date(cur.y, cur.m, 1).getDay(); /* 最左禮拜日 */
+    var daysInMonth = new Date(cur.y, cur.m+1, 0).getDate();
+    var monthDays = 0, cells = '';
+    for (var i = 0; i < lead; i++) cells += '<div></div>';
+    for (var day = 1; day <= daysInMonth; day++){
+        var date = grKey(new Date(cur.y, cur.m, day));
+        var ws = byDate[date] || [];
+        if (ws.length) monthDays++;
+        var titles = [], seen = {};
+        ws.forEach(function(w){ if (!seen[w.title]){ seen[w.title] = 1; titles.push(w.title); } });
+        var sel = date === GR.calSelected;
+        cells += '<button type="button" class="gr-cal-day' + (ws.length ? ' has' : '') + (sel ? ' sel' : '') + '" ' +
+            'aria-label="' + grEsc(grFmtDate(date) + (ws.length ? '，' + titles.join('、') : '，未訓練')) + '" aria-pressed="' + sel + '" ' +
+            'onclick="grCalSelect(\'' + date + '\')"><span class="gr-cal-num">' + day + '</span>' +
+            '<span class="gr-cal-dots">' + titles.map(function(t){
+                return '<span style="background:' + (sel ? '#fff' : grColor(t)) + '"></span>';
+            }).join('') + '</span></button>';
+    }
+    var legendTitles = [], seenL = {};
+    GR.workouts.forEach(function(w){ if (!seenL[w.title]){ seenL[w.title] = 1; legendTitles.push(w.title); } });
+    var s = '<section class="gr-panel"><div class="gr-row-between"><h2>' + cur.y + ' 年 ' + (cur.m+1) + ' 月</h2>' +
+        '<div class="gr-cal-nav"><button type="button" class="gr-cal-arrow" aria-label="上一個月" onclick="grCalMove(-1)">‹</button>' +
+        '<button type="button" onclick="grCalLatest()">最近訓練月</button>' +
+        '<button type="button" class="gr-cal-arrow" aria-label="下一個月" onclick="grCalMove(1)">›</button></div></div>' +
+        '<p class="gr-dim-text gr-num" style="margin-top:4px">本月訓練 ' + monthDays + ' 天</p>' +
+        '<div class="gr-cal-week">' + GR_WEEKDAYS.map(function(d){ return '<div>週' + d + '</div>'; }).join('') + '</div>' +
+        '<div class="gr-cal-grid">' + cells + '</div>' +
+        '<div class="gr-legend">' + legendTitles.map(function(t){
+            return '<span><span class="gr-dot" style="background:' + grColor(t) + '"></span>' + grEsc(t) + '</span>';
+        }).join('') + '</div></section>';
+    var selWs = byDate[GR.calSelected] || [];
+    s += '<section class="gr-panel"><h2>' + grEsc(grFmtDate(GR.calSelected)) + '</h2>';
+    if (!selWs.length) s += '<p class="gr-dim-text" style="margin-top:8px">無紀錄</p>';
+    s += selWs.map(function(w){
+        var h = '<div style="margin-top:12px">' + grBadge(w.title);
+        if (w.note.trim()) h += '<p class="gr-note">' + grEsc(w.note.trim()) + '</p>';
+        if (w.totalWeight > 0 || w.totalReps > 0){
+            h += '<p class="gr-small" style="margin-top:6px">' +
+                (w.totalWeight > 0 ? '訓練量 ' + grNum(w.totalWeight) + ' kg' : '') +
+                (w.totalWeight > 0 && w.totalReps > 0 ? ' · ' : '') +
+                (w.totalReps > 0 ? '總次數 ' + w.totalReps + ' 下' : '') + '</p>';
+        }
+        return h + '</div>';
+    }).join('') + '</section>';
+    return s;
+}
+function grCalMove(delta){
+    var d = new Date(GR.calCursor.y, GR.calCursor.m + delta, 1);
+    GR.calCursor = { y:d.getFullYear(), m:d.getMonth() };
+    grRenderBody();
+}
+function grCalLatest(){
+    var d = grParseDate(GR.stats.latest);
+    GR.calCursor = { y:d.getFullYear(), m:d.getMonth() };
+    GR.calSelected = GR.stats.latest;
+    grRenderBody();
+}
+function grCalSelect(date){ GR.calSelected = date; grRenderBody(); }
+
+function grGrowthHtml(){
+    var usable = GR.series.filter(function(x){ return x.points.length >= 2; });
+    if (!usable.length) return '<section class="gr-panel"><h2>成長曲線</h2><p class="gr-dim-text" style="margin-top:8px">無資料</p></section>';
+    if (!GR.growthKey || !usable.some(function(x){ return x.exercise + '|' + x.unit === GR.growthKey; })){
+        var def = usable.filter(function(x){ return x.exercise === '啞鈴臥推'; })[0] || usable[0];
+        GR.growthKey = def.exercise + '|' + def.unit;
+    }
+    var series = usable.filter(function(x){ return x.exercise + '|' + x.unit === GR.growthKey; })[0];
+    var compare = usable.filter(function(x){ return x.exercise + '|' + x.unit === GR.compareKey && x.unit === series.unit; })[0] || null;
+    var pts = grAggregate(series);
+    var chartPts = pts, cmpPts = compare ? grAggregate(compare) : null;
+    if (GR.range > 0 && pts.length){
+        var lastD = grParseDate(pts[pts.length-1].date);
+        var cutoff = new Date(lastD.getFullYear(), lastD.getMonth() - GR.range, lastD.getDate()).getTime();
+        chartPts = pts.filter(function(p){ return p.ts >= cutoff; });
+        if (cmpPts) cmpPts = cmpPts.filter(function(p){ return p.ts >= cutoff; });
+    }
+    var first = pts[0], last = pts[pts.length-1];
+    var max = Math.max.apply(null, pts.map(function(p){ return p.value; }));
+    var delta = Math.round((last.value - first.value)*100)/100;
+    var color = grColor(series.title);
+    var s = '<section class="gr-panel"><h2>成長曲線</h2>';
+    s += '<label class="gr-label" for="gr-exercise-select">選擇動作</label>' +
+        '<select id="gr-exercise-select" class="gr-select" onchange="grGrowthSelect(this.value)">' +
+        usable.map(function(x){
+            var k = x.exercise + '|' + x.unit;
+            return '<option value="' + grEsc(k) + '"' + (k === GR.growthKey ? ' selected' : '') + '>' +
+                grEsc(x.exercise) + '（' + grEsc(x.unit) + '，' + x.points.length + ' 次）</option>';
+        }).join('') + '</select>';
+    s += '<div class="gr-chips">' + usable.slice(0,8).map(function(x){
+        var k = x.exercise + '|' + x.unit, on = k === GR.growthKey;
+        return '<button type="button" class="gr-chip' + (on ? ' active' : '') + '" aria-pressed="' + on + '" ' +
+            (on ? 'style="background:' + grColor(x.title) + '" ' : '') +
+            'onclick="grGrowthSelect(\'' + grEsc(k).replace(/'/g, "\\'") + '\')">' + grEsc(x.exercise) + '</button>';
+    }).join('') + '</div>';
+    s += '<div class="gr-tiles gr-tiles-4">' + [['起始', grNum(first.value)], ['最近', grNum(last.value)],
+        ['最高', grNum(max)], ['變化', (delta > 0 ? '+' : '') + grNum(delta)]].map(function(it){
+        return '<div class="gr-tile"><div class="gr-tile-num">' + it[1] + '<span class="gr-unit"> ' + grEsc(series.unit) + '</span></div>' +
+            '<div class="gr-tile-label">' + it[0] + '</div></div>';
+    }).join('') + '</div>';
+    s += '<p class="gr-small" style="margin-top:8px">' + grEsc(grFmtDate(first.date)) + ' → ' + grEsc(grFmtDate(last.date)) + ' · 共 ' + pts.length + ' 個訓練日</p>';
+    s += '<div class="gr-chips" role="group" aria-label="時間範圍">' + [[0,'全部'],[3,'近3月'],[6,'近6月'],[12,'近1年']].map(function(r){
+        return '<button type="button" class="gr-chip' + (GR.range === r[0] ? ' active' : '') + '" aria-pressed="' + (GR.range === r[0]) + '" onclick="grGrowthRange(' + r[0] + ')">' + r[1] + '</button>';
+    }).join('') + '</div>';
+    s += grLineChart('growth', chartPts, cmpPts, color, series.unit, series.exercise, compare ? compare.exercise : '', 230);
+    if (compare) s += '<div class="gr-legend"><span><span class="gr-dot" style="background:' + color + '"></span>' + grEsc(series.exercise) + '</span>' +
+        '<span><span class="gr-dot" style="background:#5AC8FA"></span>' + grEsc(compare.exercise) + '</span></div>';
+    s += '<label class="gr-label" for="gr-compare-select">疊加比較</label>' +
+        '<select id="gr-compare-select" class="gr-select" onchange="grCompareSelect(this.value)"><option value="">不比較</option>' +
+        usable.filter(function(x){ return x.unit === series.unit && x.exercise + '|' + x.unit !== GR.growthKey; }).map(function(x){
+            var k = x.exercise + '|' + x.unit;
+            return '<option value="' + grEsc(k) + '"' + (k === GR.compareKey ? ' selected' : '') + '>' +
+                grEsc(x.exercise) + '（' + x.points.length + ' 次）</option>';
+        }).join('') + '</select></section>';
+    return s;
+}
+function grGrowthSelect(k){ GR.growthKey = k; GR.compareKey = ''; grRenderBody(); }
+function grCompareSelect(k){ GR.compareKey = k; grRenderBody(); }
+function grGrowthRange(r){ GR.range = r; grRenderBody(); }
+
+var GR_INBODY_METRICS = [
+    { key:'weight', label:'體重', unit:'kg', color:'#16a34a' },
+    { key:'skeletalMuscle', label:'骨骼肌量', unit:'kg', color:'#FF9500' },
+    { key:'bodyFatPct', label:'體脂率', unit:'%', color:'#AF52DE' },
+    { key:'bodyFatMass', label:'體脂肪重', unit:'kg', color:'#FF3B30' },
+    { key:'bmi', label:'BMI', unit:'', color:'#5AC8FA' },
+    { key:'score', label:'InBody 分數', unit:'分', color:'#5856D6' }
+];
+function grInBodyHtml(){
+    var rows = GR_INBODY, latest = grInBodyLatest(), prev = rows.length > 1 ? rows[rows.length-2] : null;
+    var s = '<section class="gr-panel"><h2>InBody 身體組成</h2>';
+    if (!latest) return s + '<p class="gr-dim-text" style="margin-top:8px">無量測資料</p></section>';
+    s += '<p class="gr-dim-text gr-num" style="margin-top:4px">' + grEsc(grFmtMeasuredAt(latest.measuredAt)) +
+        (latest.device ? ' · ' + grEsc(latest.device) : '') + ' · 共 ' + rows.length + ' 筆</p>';
+    var cards = [['體重', latest.weight, 'kg'], ['骨骼肌量', latest.skeletalMuscle, 'kg'],
+        ['體脂肪重', latest.bodyFatMass, 'kg'], ['體脂率', latest.bodyFatPct, '%'],
+        ['BMI', latest.bmi, ''], ['InBody 分數', latest.score, '分'],
+        ['基礎代謝', latest.bmr, 'kcal'], ['內臟脂肪等級', latest.visceralFatLevel, '級'],
+        ['腰臀比', latest.waistHipRatio, ''], ['體水分', latest.totalBodyWater, 'L'],
+        ['蛋白質', latest.protein, 'kg'], ['無機質', latest.minerals, 'kg']].filter(function(c){ return c[1] != null; });
+    s += '<div class="gr-tiles gr-tiles-3">' + cards.map(function(c){
+        return '<div class="gr-tile"><div class="gr-tile-num">' + grNum(c[1]) + '<span class="gr-unit"> ' + c[2] + '</span></div>' +
+            '<div class="gr-tile-label">' + c[0] + '</div></div>';
+    }).join('') + '</div>';
+    if (prev && latest.weight != null && prev.weight != null){
+        var d1 = Math.round((latest.weight - prev.weight)*10)/10;
+        s += '<p class="gr-dim-text gr-num" style="margin-top:12px">較上次（' + grFmtShort(prev.measuredAt.slice(0,10)) + '）：體重 ' +
+            (d1 >= 0 ? '+' : '') + grNum(d1) + ' kg';
+        if (latest.skeletalMuscle != null && prev.skeletalMuscle != null){
+            var d2 = Math.round((latest.skeletalMuscle - prev.skeletalMuscle)*10)/10;
+            s += ' · 骨骼肌量 ' + (d2 >= 0 ? '+' : '') + grNum(d2) + ' kg';
+        }
+        if (latest.bodyFatPct != null && prev.bodyFatPct != null){
+            var d3 = Math.round((latest.bodyFatPct - prev.bodyFatPct)*10)/10;
+            s += ' · 體脂率 ' + (d3 >= 0 ? '+' : '') + grNum(d3) + '%';
+        }
+        s += '</p>';
+    }
+    s += '</section>';
+    var seg = [['右臂', latest.rightArmMuscle, latest.rightArmFat], ['左臂', latest.leftArmMuscle, latest.leftArmFat],
+        ['軀幹', latest.trunkMuscle, latest.trunkFat], ['右腿', latest.rightLegMuscle, latest.rightLegFat],
+        ['左腿', latest.leftLegMuscle, latest.leftLegFat]];
+    if (seg.some(function(x){ return x[1] != null || x[2] != null; })){
+        var maxMuscle = Math.max.apply(null, seg.map(function(x){ return x[1] || 0; }).concat([1]));
+        s += '<section class="gr-panel"><h2>分段肌肉與脂肪</h2>' +
+            '<div class="gr-seg gr-seg-head"><span>部位</span><span class="gr-right">肌肉量 kg</span><span class="gr-right">體脂肪 kg</span></div>' +
+            seg.map(function(x){
+                return '<div class="gr-seg"><span style="font-weight:800">' + x[0] + '</span>' +
+                    '<span class="gr-right"><span class="gr-bar-track" style="display:inline-block;width:52%;vertical-align:middle;margin:0 8px 0 0">' +
+                    '<span class="gr-bar-fill" style="display:block;width:' + ((x[1]||0)/maxMuscle*100).toFixed(1) + '%;background:#FF9500"></span></span>' +
+                    '<strong>' + (x[1] == null ? '–' : grNum(x[1])) + '</strong></span>' +
+                    '<span class="gr-right gr-dim-text">' + (x[2] == null ? '–' : grNum(x[2])) + '</span></div>';
+            }).join('');
+        if (latest.smi != null) s += '<p class="gr-small" style="margin-top:12px">骨骼肌指數（SMI）' + grNum(latest.smi) + ' kg/m²</p>';
+        s += '</section>';
+    }
+    var metric = GR_INBODY_METRICS.filter(function(m){ return m.key === GR.inbodyMetric; })[0] || GR_INBODY_METRICS[0];
+    var chartData = rows.filter(function(r){ return typeof r[metric.key] === 'number'; }).map(function(r){
+        var date = r.measuredAt.slice(0,10);
+        return { date:date, ts:grParseDate(date).getTime(), value:r[metric.key] };
+    });
+    s += '<section class="gr-panel"><h2>身體組成趨勢</h2><div class="gr-chips" role="group" aria-label="趨勢指標">' +
+        GR_INBODY_METRICS.map(function(m){
+            var on = m.key === GR.inbodyMetric;
+            return '<button type="button" class="gr-chip' + (on ? ' active' : '') + '" aria-pressed="' + on + '" ' +
+                (on ? 'style="background:' + m.color + '" ' : '') + 'onclick="grInBodyMetric(\'' + m.key + '\')">' + m.label + '</button>';
+        }).join('') + '</div>';
+    s += chartData.length >= 2
+        ? grLineChart('inbody', chartData, null, metric.color, metric.unit, metric.label, '', 200)
+        : '<p class="gr-dim-text" style="margin-top:12px">資料不足 · ' + chartData.length + ' 筆</p>';
+    s += '</section>';
+    s += '<section class="gr-panel"><h2>量測紀錄</h2><ul class="gr-list">' + rows.slice().reverse().map(function(r){
+        return '<li><div class="gr-num" style="font-weight:800;font-size:.92rem">' + grEsc(grFmtMeasuredAt(r.measuredAt)) +
+            (r.device ? ' · ' + grEsc(r.device) : '') + '</div>' +
+            '<div class="gr-small" style="margin-top:2px">體重 ' + (r.weight == null ? '–' : grNum(r.weight)) + ' kg · 骨骼肌 ' +
+            (r.skeletalMuscle == null ? '–' : grNum(r.skeletalMuscle)) + ' kg · 體脂率 ' +
+            (r.bodyFatPct == null ? '–' : grNum(r.bodyFatPct)) + '%</div></li>';
+    }).join('') + '</ul></section>';
+    return s;
+}
+function grInBodyMetric(k){ GR.inbodyMetric = k; grRenderBody(); }
+
+function grRecordsHtml(){
+    var titles = GR_TITLES.filter(function(t){ return GR.workouts.some(function(w){ return w.title === t; }); });
+    var s = '<div style="margin-top:12px"><label class="gr-label" style="margin-top:0" for="gr-record-search">搜尋紀錄</label>' +
+        '<input id="gr-record-search" class="gr-search" type="search" placeholder="搜尋" value="' + grEsc(GR.query) + '" oninput="grRecordSearch(this.value)">';
+    s += '<div class="gr-chips">' + [''].concat(titles).map(function(t){
+        var on = GR.titleFilter === t;
+        return '<button type="button" class="gr-chip' + (on ? ' active' : '') + '" aria-pressed="' + on + '" ' +
+            'style="background:' + (on ? 'var(--primary)' : 'var(--surface)') + '" onclick="grRecordFilter(\'' + grEsc(t) + '\')">' + (t || '全部') + '</button>';
+    }).join('') + '</div></div><div id="gr-record-list">' + grRecordListHtml() + '</div>';
+    return s;
+}
+function grRecordListHtml(){
+    var q = GR.query.trim().toLowerCase();
+    var filtered = GR.workouts.slice().reverse().filter(function(w){
+        return (!GR.titleFilter || w.title === GR.titleFilter) &&
+            (!q || w.title.toLowerCase().indexOf(q) >= 0 || w.date.indexOf(q) >= 0 || w.note.toLowerCase().indexOf(q) >= 0);
+    });
+    var s = '<p class="gr-dim-text gr-num" style="margin-top:14px">共 ' + filtered.length + ' 筆</p>';
+    s += filtered.slice(0, GR.shown).map(function(w){
+        var h = '<div class="gr-record"><div style="display:flex;align-items:center;gap:8px">' + grBadge(w.title) +
+            '<span class="gr-num" style="font-weight:800;font-size:.92rem">' + grEsc(grFmtDate(w.date)) + '</span></div>';
+        if (w.note.trim()) h += '<p class="gr-note">' + grEsc(w.note.trim()) + '</p>';
+        if (w.totalWeight > 0 || w.totalReps > 0){
+            h += '<p class="gr-small" style="margin-top:6px">' +
+                (w.totalWeight > 0 ? '訓練量 ' + grNum(w.totalWeight) + ' kg' : '') +
+                (w.totalWeight > 0 && w.totalReps > 0 ? ' · ' : '') +
+                (w.totalReps > 0 ? '總次數 ' + w.totalReps + ' 下' : '') + '</p>';
+        }
+        return h + '</div>';
+    }).join('');
+    if (!filtered.length) s += '<p class="gr-empty">無符合紀錄</p>';
+    if (GR.shown < filtered.length)
+        s += '<button type="button" class="gr-btn" style="background:var(--surface)" onclick="grRecordMore()">載入更多（還有 ' + (filtered.length - GR.shown) + ' 筆）</button>';
+    return s;
+}
+function grRecordSearch(v){
+    GR.query = v; GR.shown = 60;
+    var el = document.getElementById('gr-record-list');
+    if (el) el.innerHTML = grRecordListHtml();
+}
+function grRecordFilter(t){ GR.titleFilter = t; GR.shown = 60; grRenderBody(); }
+function grRecordMore(){
+    GR.shown += 60;
+    var el = document.getElementById('gr-record-list');
+    if (el) el.innerHTML = grRecordListHtml();
+}
+
+/* ---- 主渲染 ---- */
+function grRenderBody(){
+    GR.charts = {};
+    var body = document.getElementById('gr-body');
+    if (!body) return;
+    if (GR.tab === 'overview') body.innerHTML = grOverviewHtml();
+    else if (GR.tab === 'calendar') body.innerHTML = grCalendarHtml();
+    else if (GR.tab === 'growth') body.innerHTML = grGrowthHtml();
+    else if (GR.tab === 'inbody') body.innerHTML = grInBodyHtml();
+    else body.innerHTML = grRecordsHtml();
+    document.querySelectorAll('#gr-tabs button').forEach(function(b){
+        var on = b.getAttribute('data-gr-tab') === GR.tab;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on);
+    });
+    grBindCharts();
+}
+function grSetTab(tab){
+    GR.tab = tab;
+    grRenderBody();
+    // 子分頁列不懸浮、跟著內容捲；切換時若已捲過它，把它捲回標題列正下方，
+    // 新子分頁內容從它下面開始看。標題高度直接量固定標題列，不靠 CSS 變數。
+    var tabs = document.getElementById('gr-tabs');
+    var scroller = document.getElementById('app-scroll');
+    if (tabs && scroller){
+        var header = document.querySelector('.app-fixed-header');
+        var headerH = header ? header.offsetHeight : 0;
+        var target = scroller.scrollTop + tabs.getBoundingClientRect().top - headerH - 8;
+        if (scroller.scrollTop > target) scroller.scrollTop = Math.max(target, 0);
+    }
+}
+function renderGymRecords(){
+    GR.workouts = grLoadWorkouts();
+    GR.series = grBuildSeries(GR.workouts);
+    GR.stats = grComputeStats(GR.workouts);
+    var stats = GR.stats;
+    var asof = document.getElementById('gr-asof');
+    if (asof) asof.textContent = stats.latest ? '紀錄至 ' + stats.latest.replace(/-/g, '/') : '';
+    var kpis = document.getElementById('gr-kpis');
+    if (kpis) kpis.innerHTML =
+        '<div class="gr-kpi gr-kpi-main"><div class="gr-kpi-num" aria-label="首練至今共 ' + stats.spanDays + ' 天，實際訓練 ' + stats.totalDays + ' 天">' +
+            stats.spanDays + '<span class="gr-dim">/' + stats.totalDays + '</span></div><div class="gr-kpi-label">總天數／訓練天數</div></div>' +
+        '<div class="gr-kpi"><div class="gr-kpi-num">' + stats.thisWeekDays + '<span class="gr-unit"> 天</span></div><div class="gr-kpi-label">本週訓練</div></div>' +
+        '<div class="gr-kpi"><div class="gr-kpi-num">' + stats.longestStreak + '<span class="gr-unit"> 天</span></div><div class="gr-kpi-label">最長連續訓練</div></div>';
+    var latestEl = document.getElementById('gr-latest');
+    if (latestEl){
+        var notes = stats.latestWorkouts.map(function(w){ return w.note.trim(); }).filter(Boolean).join('\n');
+        latestEl.innerHTML = '<section class="gr-panel"><div class="gr-row-between"><h2>最近一次訓練</h2>' +
+            '<span class="gr-dim-text gr-num">' + grEsc(grFmtDate(stats.latest)) + '</span></div>' +
+            '<div class="gr-badges">' + stats.latestWorkouts.map(function(w){ return grBadge(w.title); }).join('') + '</div>' +
+            (notes ? '<p class="gr-note">' + grEsc(notes) + '</p>' : '') +
+            '<p class="gr-small" style="margin-top:8px">共 ' + GR.workouts.length + ' 筆紀錄 · 累計訓練量 ' +
+            grNum(Math.round(stats.totalVolume)) + ' kg · 最近連續 ' + stats.latestStreak + ' 天</p></section>';
+    }
+    grRenderBody();
+}
 </script>
 </body>
 </html>
