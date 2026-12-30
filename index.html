@@ -1140,6 +1140,19 @@
         .gr-chip.active{background:var(--primary);border-color:transparent;color:#fff}
         .gr-btn{width:100%;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:11px;font-size:.9rem;font-weight:800;cursor:pointer;margin-top:12px}
         .gr-btn:active{background:var(--primary-soft);color:var(--primary)}
+        .gr-btn-row{display:flex;gap:8px;margin-top:14px}
+        .gr-btn-row .gr-btn{margin-top:0;flex:1;white-space:nowrap;padding:11px 6px}
+        .gr-btn-primary{background:var(--primary);border-color:transparent;color:#fff}
+        .gr-btn-primary:active{background:var(--primary);color:#fff;opacity:.85}
+        .gr-notice{margin-top:10px;background:var(--fill);border-radius:12px;padding:9px 12px;font-size:.85rem;font-weight:700}
+        .gr-form{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .gr-form .gr-field-full{grid-column:1/-1}
+        .gr-form label{display:block;font-size:.72rem;font-weight:800;color:var(--text-2);margin-bottom:5px;white-space:nowrap}
+        .gr-input{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:var(--surface-solid);color:var(--text);padding:11px 12px;font-size:.95rem;font-weight:700;font-family:inherit}
+        .gr-del-btn{flex:0 0 auto;border:none;background:transparent;color:var(--text-3);border-radius:999px;padding:6px 8px;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+        .gr-del-confirm{flex:0 0 auto;display:flex;gap:6px}
+        .gr-del-confirm button{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800;cursor:pointer;white-space:nowrap}
+        .gr-del-confirm .gr-del-yes{background:#FF3B30;border-color:transparent;color:#fff}
         .gr-list{list-style:none;margin:8px 0 0;padding:0}
         .gr-list>li{padding:11px 0;border-bottom:1px solid var(--border)}
         .gr-list>li:last-child{border-bottom:none;padding-bottom:2px}
@@ -2042,6 +2055,7 @@ function getGoogleSyncPayload() {
         cfg_dark_auto: localStorage.getItem('cfg_dark_auto') || "false",
         cfg_wake_enable: localStorage.getItem('cfg_wake_enable') || "false",
         app_settings: getAppSettings(),
+        gym_inbody: getStoredJson('gym_inbody', null),
         accountProfile: getGymAccountProfile(),
         exportedAt: new Date().toISOString()
     };
@@ -4579,6 +4593,7 @@ function exportHistoryToLocal() {
         cfg_dark_auto: localStorage.getItem('cfg_dark_auto') || "false",
         cfg_wake_enable: localStorage.getItem('cfg_wake_enable') || "false",
         app_settings: getAppSettings(),
+        gym_inbody: getStoredJson('gym_inbody', null),
         accountProfile: getGymAccountProfile(),
         exportedAt: new Date().toISOString(),
         appVersion: "1.1.0"
@@ -4715,6 +4730,7 @@ async function importHistory() {
             localStorage.setItem('has_seen_tour_v3', 'true');
             localStorage.setItem('gym_history', JSON.stringify(remoteHistory));
             if (result.custom_exercises) localStorage.setItem('custom_exercises', JSON.stringify(result.custom_exercises));
+            if (result.gym_inbody && typeof result.gym_inbody === 'object') localStorage.setItem('gym_inbody', JSON.stringify(result.gym_inbody));
             if (result.custom_training_title) localStorage.setItem('custom_training_title', String(result.custom_training_title).slice(0, 20));
             if (result.current_weights) localStorage.setItem('current_weights', JSON.stringify(result.current_weights));
             if (result.cfg_rest_min) localStorage.setItem('cfg_rest_min', result.cfg_rest_min);
@@ -4780,6 +4796,7 @@ function importHistoryLocal(event) {
                     });
 
                     if (importedData.custom_exercises) localStorage.setItem('custom_exercises', JSON.stringify(importedData.custom_exercises));
+                    if (importedData.gym_inbody && typeof importedData.gym_inbody === 'object') localStorage.setItem('gym_inbody', JSON.stringify(importedData.gym_inbody));
                     if (importedData.custom_training_title) localStorage.setItem('custom_training_title', String(importedData.custom_training_title).slice(0, 20));
                     if (importedData.current_weights) localStorage.setItem('current_weights', JSON.stringify(importedData.current_weights));
                     if (importedData.cfg_rest_min) localStorage.setItem('cfg_rest_min', importedData.cfg_rest_min);
@@ -5846,15 +5863,20 @@ async function shareMonthlyTraining() {
    本機新增的紀錄一併顯示，之後在 Pro 儲存的訓練會直接出現在這裡。
    統計／日曆（最左禮拜日）／成長曲線／InBody／紀錄搜尋篩選
    與健身紀錄空間相同算法；圖表數值框停駐、點圖表外消失。
+   InBody 可匯入 CSV／手動新增／刪除（與健身紀錄空間相同：依量測
+   時間去重、匯入不覆蓋其他筆），本機變更存 gym_inbody 與快照合併，
+   並隨雲端／本機備份一起走，變更後自動上傳（已登入時）。
    ========================================================================== */
 var GR_SNAPSHOT = [["2025-12-20","有氧","● 距離: 5.36 km\n● 時間: 34 分 08 秒\n● 配速: 6'22\"\n● 消耗: 362 kcal\n",0,0],["2025-12-22","練肩","● 啞鈴肩推: 18 kg x3組（每組8次）\n● 啞鈴正手划船: 16 kg x3組（每組8次）\n● 啞鈴側平舉: 8 kg x3組（每組8次）\n● 啞鈴前平舉: 8 kg x3組（每組8次）\n",1200,0],["2025-12-23","練胸","● 啞鈴臥推: 20 kg x3組（每組8次）\n● 啞鈴下斜臥推: 20 kg x3組（每組8次）\n● 啞鈴窄推: 20 kg x3組（每組8次）\n● 啞鈴飛鳥: 14 kg x3組（每組8次）\n",1776,0],["2025-12-25","有氧","● 距離: 4.39 km\n● 時間: 29 分 07 秒\n● 配速: 6'38\"\n● 消耗: 309 kcal\n",0,0],["2025-12-27","練肩","● 啞鈴肩推: 18 kg x3組（每組8次）\n● 啞鈴正手划船: 16 kg x3組（每組8次）\n● 啞鈴側平舉: 8 kg x3組（每組8次）\n● 啞鈴前平舉: 8 kg x3組（每組8次）\n",1200,0],["2025-12-29","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 14 kg x3組（每組8次）\n",960,0],["2025-12-30","練胸","● 啞鈴臥推: 20 kg x3組（每組8次）\n● 啞鈴下斜臥推: 20 kg x3組（每組8次）\n● 啞鈴窄推: 20 kg x3組（每組8次）\n● 啞鈴飛鳥: 14 kg x3組（每組8次）\n",1776,0],["2025-12-31","有氧","● 距離: 3 km\n● 時間: 33 分 00 秒\n● 配速: 11'00\"\n● 消耗: 215 kcal\n",0,0],["2026-01-03","練肩","● 啞鈴肩推: 18 kg x3組（每組8次）\n● 啞鈴正手划船: 18 kg x3組（每組8次）\n● 啞鈴側平舉: 8 kg x3組（每組8次）\n● 啞鈴前平舉: 8 kg x3組（每組8次）\n",1248,0],["2026-01-05","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-01-06","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-01-07","有氧","● 距離: 2.25 km\n● 時間: 12 分 00 秒\n● 配速: 5'20\"\n● 消耗: 150 kcal\n",0,0],["2026-01-10","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",720,0],["2026-01-10","練腹","● 強力跨越: 10 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,126],["2026-01-10","有氧","● 距離: 4 km\n● 時間: 29 分 00 秒\n● 配速: 7'15\"\n● 消耗: 261 kcal\n",0,0],["2026-01-14","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-01-19","練胸","● 啞鈴臥推: 22 kg x3組（每組8次）\n● 啞鈴下斜臥推: 22 kg x3組（每組8次）\n● 啞鈴窄推: 22 kg x3組（每組8次）\n● 啞鈴飛鳥: 15 kg x3組（每組8次）\n",1944,0],["2026-01-21","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-01-24","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-01-27","練肩","● 啞鈴肩推: 18 kg x3組（每組8次）\n● 啞鈴正手划船: 18 kg x3組（每組8次）\n● 啞鈴側平舉: 8 kg x3組（每組8次）\n● 啞鈴前平舉: 8 kg x3組（每組8次）\n",1248,0],["2026-02-01","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-02-02","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 16 kg x3組（每組8次）\n",1104,0],["2026-02-03","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-02-04","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴下斜臥推: 22 kg x3組（每組8次）\n● 啞鈴窄推: 17 kg x3組（每組8次）\n● 啞鈴飛鳥: 12 kg x3組（每組8次）\n",1824,0],["2026-02-15","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-02-21","練胸","● 啞鈴臥推: 15 kg x3組（每組8次）\n● 啞鈴下斜臥推: 15 kg x3組（每組8次）\n",720,0],["2026-02-27","練肩","● 啞鈴肩推: 17.5 kg x3組（每組8次）\n● 啞鈴正手划船: 17.5 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n● 啞鈴前平舉: 7.5 kg x3組（每組8次）\n",1200,0],["2026-02-28","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 17.5 kg x3組（每組8次）\n",900,0],["2026-03-02","有氧","● 距離: 4.5 km\n● 時間: 25 分 43 秒\n● 配速: 5'43\"\n● 消耗: 269 kcal\n",0,0],["2026-03-03","練胸","● 啞鈴臥推: 19 kg x3組（每組8次）\n",456,0],["2026-03-03","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-03-07","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-03-09","練肩","● 啞鈴肩推: 21 kg x3組（每組8次）\n● 啞鈴正手划船: 21 kg x3組（每組8次）\n● 啞鈴側平舉: 7 kg x3組（每組8次）\n● 啞鈴前平舉: 7 kg x3組（每組8次）\n",1344,0],["2026-03-11","有氧","● 距離: 2 km\n● 時間: 12 分 00 秒\n● 配速: 6'00\"\n● 消耗: 125 kcal\n",0,0],["2026-03-11","練胸","● 啞鈴臥推: 21 kg x3組（每組8次）\n● 啞鈴下斜臥推: 21 kg x3組（每組8次）\n● 啞鈴窄推: 21 kg x3組（每組8次）\n● 啞鈴飛鳥: 11 kg x3組（每組8次）\n",1776,0],["2026-03-12","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 17 kg x3組（每組8次）\n",888,0],["2026-03-12","練腹","● 強力跨越: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,96],["2026-03-17","練胸","● 啞鈴臥推: 26.5 kg x3組（每組8次）\n● 啞鈴下斜臥推: 21 kg x3組（每組8次）\n● 啞鈴窄推: 21 kg x3組（每組8次）\n",1644,0],["2026-03-18","練肩","● 啞鈴肩推: 21 kg x3組（每組8次）\n● 啞鈴正手划船: 21 kg x3組（每組8次）\n● 啞鈴側平舉: 7 kg x3組（每組8次）\n",1176,0],["2026-03-21","有氧","● 距離: 10.38 km\n● 時間: 1 時 06 分 31 秒\n● 配速: 6'24\"\n● 消耗: 695 kcal\n",0,0],["2026-03-24","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-03-25","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n",480,0],["2026-03-25","練肩","● 啞鈴側平舉: 7 kg x3組（每組8次）\n● 啞鈴前平舉: 7 kg x3組（每組8次）\n",336,0],["2026-03-28","有氧","● 距離: 10.39 km\n● 時間: 1 時 24 分 53 秒\n● 配速: 8'10\"\n● 消耗: 752 kcal\n",0,0],["2026-03-30","練胸","● 啞鈴臥推: 23.5 kg x3組（每組8次）\n● 啞鈴下斜臥推: 21 kg x3組（每組8次）\n● 啞鈴窄推: 21 kg x3組（每組8次）\n",1572,0],["2026-04-01","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,156],["2026-04-07","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式: 15 reps x3\n",0,225],["2026-04-08","練臂","● 啞鈴彎舉: 7 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 7 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 14 kg x3組（每組8次）\n",672,0],["2026-04-08","HIIT","● 時間: 20 分 0 秒\n● 消耗: 213 kcal\n",0,0],["2026-04-11","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n● 啞鈴前平舉: 7.5 kg x3組（每組8次）\n",1320,0],["2026-04-11","有氧","● 距離: 6 km\n● 時間: 62 分 00 秒\n● 配速: 10'20\"\n● 消耗: 397 kcal\n",0,0],["2026-04-13","練腹","● 強力跨越: 20 reps x3\n● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,156],["2026-04-16","練腹","● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,96],["2026-04-18","有氧","● 距離: 10 km\n● 時間: 1 時 10 分 11 秒\n● 配速: 7'01\"\n● 消耗: 621 kcal\n",0,0],["2026-04-23","練腹","● 仰臥捲腹: 20 reps x3\n● 單槓螺旋式: 12 reps x3\n",0,96],["2026-05-07","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n",960,0],["2026-05-07","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n",600,0],["2026-05-08","有氧","● 距離: 4 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 11'15\"\n● 消耗: 499 kcal\n",0,0],["2026-05-09","練臂","● 啞鈴彎舉: 7 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 7 kg x3組（每組8次）\n",336,0],["2026-05-09","練腿","● 啞鈴深蹲: 50 kg x3組（每組8次）\n",1200,0],["2026-05-12","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式: 20 reps x3\n● 俯撐登山跑: 60 秒\n",0,240],["2026-05-18","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴下斜臥推: 20 kg x3組（每組8次）\n",1200,0],["2026-05-21","練腿","● 啞鈴深蹲: 70 kg x3組（每組8次）\n● 分腿蹲: 36 kg x3組（每組8次）\n",2544,0],["2026-05-23","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 20 kg x3組（每組8次）\n",1200,0],["2026-05-24","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-05-24","有氧","● 距離: 3.27 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 13'46\"\n● 消耗: 417 kcal\n",0,0],["2026-05-25","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 秒\n",0,216],["2026-05-28","練腿","● 分腿蹲: 45 kg x3組（每組8次）\n● 啞鈴硬舉: 90 kg x3組（每組8次）\n",3240,0],["2026-06-01","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 15 kg x3組（每組8次）\n● 啞鈴飛鳥: 10 kg x3組（每組8次）\n",1200,0],["2026-06-01","有氧","● 距離: 2.2 km\n● 坡度: 15%\n● 時間: 32 分 00 秒\n● 配速: 14'33\"\n● 消耗: 282 kcal\n",0,0],["2026-06-02","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 6 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 9 kg x3組（每組8次）\n",600,0],["2026-06-02","有氧","● 距離: 3.32 km\n● 坡度: 15%\n● 時間: 46 分 00 秒\n● 配速: 13'51\"\n● 消耗: 423 kcal\n",0,0],["2026-06-03","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 6.5 kg x3組（每組8次）\n",1116,0],["2026-06-03","有氧","● 距離: 2.2 km\n● 坡度: 15%\n● 時間: 34 分 00 秒\n● 配速: 15'27\"\n● 消耗: 284 kcal\n",0,0],["2026-06-06","有氧","● 距離: 3.8 km\n● 坡度: 15%\n● 時間: 54 分 00 秒\n● 配速: 14'13\"\n● 消耗: 501 kcal\n",0,0],["2026-06-08","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式: 12 reps x3\n● 俯撐登山跑: 60 sec\n",0,216],["2026-06-08","有氧","● 距離: 2.1 km\n● 坡度: 15%\n● 時間: 32 分 00 秒\n● 配速: 15'14\"\n● 消耗: 279 kcal\n",0,0],["2026-06-10","有氧","● 距離: 3.2 km\n● 坡度: 15%\n● 時間: 46 分 30 秒\n● 配速: 14'32\"\n● 消耗: 423 kcal\n",0,0],["2026-06-12","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n● 啞鈴窄推: 20 kg x3組（每組8次）\n",1560,0],["2026-06-12","有氧","● 距離: 2.3 km\n● 坡度: 15%\n● 時間: 34 分 00 秒\n● 配速: 14'47\"\n● 消耗: 305 kcal\n",0,0],["2026-06-13","練腿","● 啞鈴分腿蹲: 25 kg x3組（每組8次）\n● 腿推機高腳位: 80 kg x3組（每組8次）\n● 腿推機寬腳位: 80 kg x3組（每組8次）\n",4440,0],["2026-06-14","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-06-14","有氧","● 距離: 2.65 km\n● 坡度: 15%\n● 時間: 40 分 00 秒\n● 配速: 15'06\"\n● 消耗: 352 kcal\n",0,0],["2026-06-15","有氧","● 距離: 3.15 km\n● 坡度: 15%\n● 時間: 47 分 00 秒\n● 配速: 14'55\"\n● 消耗: 418 kcal\n",0,0],["2026-06-22","練胸","● 槓鈴臥推: 60 kg x3組（每組8次）\n● 槓鈴上斜臥推: 30 kg x3組（每組8次）\n",2160,0],["2026-06-22","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n",0,180],["2026-06-23","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",720,0],["2026-06-23","有氧","● 距離: 2.05 km\n● 坡度: 15%\n● 時間: 31 分 00 秒\n● 配速: 15'07\"\n● 消耗: 272 kcal\n",0,0],["2026-06-26","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-06-26","有氧","● 距離: 3.6 km\n● 坡度: 15%\n● 時間: 50 分 00 秒\n● 配速: 13'53\"\n● 消耗: 474 kcal\n",0,0],["2026-06-28","練腿","● 啞鈴硬舉: 50 kg x3組（每組8次）\n● 啞鈴分腿蹲: 25 kg x3組（每組8次）\n",1800,0],["2026-06-28","練腹","● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式（簡）: 20 reps x3\n",0,150],["2026-06-28","有氧","● 距離: 3.7 km\n● 坡度: 15%\n● 時間: 51 分 00 秒\n● 配速: 13'47\"\n● 消耗: 486 kcal\n",0,0],["2026-06-30","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 15 kg x3組（每組8次）\n",960,0],["2026-06-30","練腹","● 強力跨越: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n\n【備註】: 強力跨越負重5公斤啞鈴",0,180],["2026-06-30","有氧","● 距離: 3.6 km\n● 坡度: 15%\n● 時間: 50 分 00 秒\n● 配速: 13'53\"\n● 消耗: 474 kcal\n",0,0],["2026-07-02","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-07-03","有氧","● 距離: 3.7 km\n● 坡度: 15%\n● 時間: 51 分 00 秒\n● 配速: 13'47\"\n● 消耗: 486 kcal\n",0,0],["2026-07-03","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n● 啞鈴頸後臂屈伸: 15 kg x3組（每組8次）\n",840,0],["2026-07-04","練腿","● 啞鈴硬舉: 50 kg x3組（每組8次）\n● 啞鈴分腿蹲: 20 kg x3組（每組8次）\n",1680,0],["2026-07-04","練腹","● 滾輪捲腹: 30 reps x3\n● 單槓螺旋式（簡）: 20 reps x3\n",0,150],["2026-07-05","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1020,0],["2026-07-05","練腹","● 強力跨越: 25 reps x3\n● 仰臥捲腹: 25 reps x3\n",0,150],["2026-07-09","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 6.5 kg x3組（每組8次）\n● 啞鈴前平舉: 6.5 kg x3組（每組8次）\n",792,0],["2026-07-10","練腿","● 腿推機高腳位: 80 kg x3組（每組8次）\n● 腿推機寬腳位: 80 kg x3組（每組8次）\n",3840,0],["2026-07-10","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴垂式彎舉: 10 kg x3組（每組8次）\n",480,0],["2026-07-10","有氧","● 距離: 2.2 km\n● 坡度: 15%\n● 時間: 31 分 00 秒\n● 配速: 14'05\"\n● 消耗: 290 kcal\n",0,0],["2026-07-11","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 15 kg x3組（每組8次）\n",960,0],["2026-07-11","練腹","● 仰臥捲腹: 25 reps x3\n● 單槓螺旋式: 10 sec\n",0,75],["2026-07-11","有氧","● 距離: 4 km\n● 坡度: 15%\n● 時間: 49 分 00 秒\n● 配速: 12'15\"\n● 消耗: 519 kcal\n",0,0],["2026-07-18","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 10 kg x3組（每組8次）\n",1200,0],["2026-07-18","練腹","● 滾輪捲腹: 25 reps x3\n● 單槓螺旋式（簡）: 20 reps x3\n",0,135],["2026-07-19","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 15 kg x3組（每組8次）\n",960,0],["2026-07-19","練腹","● 強力跨越: 25 reps x3\n● 仰臥捲腹: 25 reps x3\n\n【備註】: 強力跨越負重5公斤啞鈴、仰臥捲腹負重10公斤啞鈴",0,150],["2026-07-21","練腿","● 槓鈴硬舉: 90 kg x3組（每組8次）\n● 沙包分腿蹲: 46 kg x3組（每組8次）\n",3264,0],["2026-07-21","練臂","● 啞鈴彎舉: 6 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 6 kg x3組（每組8次）\n",288,0],["2026-07-21","有氧","● 距離: 2.6 km\n● 坡度: 15%\n● 時間: 38 分 00 秒\n● 配速: 14'37\"\n● 消耗: 339 kcal\n",0,0],["2026-07-22","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴俯身飛鳥: 6 kg x3組（每組8次）\n",1104,0],["2026-07-22","練腹","● 站姿滾輪捲腹: 12 reps x3\n● 單槓螺旋式: 10 reps x3\n",0,66],["2026-07-24","練腹","● 強力跨越: 25 reps x3\n● 仰臥捲腹: 25 reps x3\n\n【備註】: 仰臥捲腹負重15kg、強力跨越單手負重7.5kg",0,150],["2026-07-24","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-07-24","有氧","● 距離: 4 km\n● 坡度: 15%\n● 時間: 55 分 00 秒\n● 配速: 13'45\"\n● 消耗: 518 kcal\n",0,0],["2026-07-27","練腹","● 側捲腹: 30 reps x3\n● 仰臥捲腹: 30 reps x3\n● 單槓螺旋式（簡）: 20 reps x3\n● 俯臥登山跑: 60 sec x3\n",0,240],["2026-07-27","練腿","● 啞鈴硬舉: 40 kg x3組（每組8次）\n● 啞鈴分腿蹲: 20 kg x3組（每組8次）\n",1440,0],["2026-07-29","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴俯身飛鳥: 7.5 kg x3組（每組8次）\n",1260,0],["2026-07-29","練腹","● 滾輪捲腹: 30 下 x3\n",0,90],["2026-07-30","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-07-30","練腹","● 強力跨越: 30 下 x3\n● 仰臥捲腹: 30 下 x3\n\n【備註】: 強力跨越單手負重7.5kg",0,180],["2026-07-30","有氧","● 距離: 4 km\n● 坡度: 15%\n● 時間: 55 分 00 秒\n● 配速: 13'45\"\n● 消耗: 518 kcal\n",0,0],["2026-08-02","練腿","● 啞鈴硬舉: 40 kg x3組（每組8次）\n● 啞鈴分腿蹲: 20 kg x3組（每組8次）\n",1440,0],["2026-08-02","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-08-03","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-08-03","練腹","● 滾輪捲腹: 25 下 x3\n● 單槓螺旋式（簡）: 25 下 x3\n",0,150],["2026-08-04","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1020,0],["2026-08-04","練腹","● 強力跨越: 30 下 x3\n● 仰臥捲腹: 30 下 x3\n\n【備註】: 強力跨越負重5公斤啞鈴",0,180],["2026-08-04","有氧","● 距離: 2.5 km\n● 坡度: 15%\n● 時間: 35 分 00 秒\n● 配速: 14'00\"\n● 消耗: 329 kcal\n",0,0],["2026-08-05","練腹","● 滾輪捲腹: 30 下 x3\n● 側身抬腹: 20 下 x4\n",0,170],["2026-08-06","練腿","● 啞鈴硬舉: 30 kg x3組（每組8次）\n● 啞鈴分腿蹲: 15 kg x4組（每組8次）\n",1200,0],["2026-08-06","練胸","● 伏地挺身: 25 下 x6\n● 鑽石伏地挺身: 25 下 x4\n",0,250],["2026-08-08","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-08-08","練肩","● 啞鈴側平舉: 10 kg x3組（每組8次）\n",240,0],["2026-08-09","練腹","● 仰臥捲腹: 30 下 x3\n● 側身抬腹: 20 下 x3\n● 平板撐轉體: 40 下 x3\n",0,270],["2026-08-09","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 伏地挺身: 30 下 x3\n",720,90],["2026-08-11","練肩","● 啞鈴肩推: 15 kg x3組（每組8次）\n● 啞鈴正手划船: 15 kg x3組（每組8次）\n",720,0],["2026-08-11","練腹","● 強力跨越: 30 下 x3\n● 滾輪捲腹: 30 下 x3\n",0,180],["2026-08-13","練腿","● 啞鈴硬舉: 30 kg x3組（每組8次）\n● 啞鈴分腿蹲: 15 kg x4組（每組8次）\n",1200,0],["2026-08-13","練臂","● 啞鈴彎舉: 9 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 9 kg x3組（每組8次）\n",432,0],["2026-08-16","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴下斜臥推: 25 kg x3組（每組8次）\n",1260,0],["2026-08-16","練腹","● 強力跨越: 30 下 x3組\n● 仰臥捲腹: 30 下 x3組\n\n【備註】: 各姿勢負重7.5公斤啞鈴",0,180],["2026-08-17","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-08-17","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 25 下 x3組\n",0,150],["2026-08-20","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-08-21","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-08-21","練腹","● 強力跨越: 30 下 x3組\n● 仰臥捲腹: 30 下 x3組\n\n【備註】: 各負重7.5公斤啞鈴",0,180],["2026-08-21","有氧","● 距離: 3.4 km\n● 坡度: 15%\n● 時間: 51 分 00 秒\n● 配速: 15'00\"\n● 消耗: 451 kcal\n",0,0],["2026-08-22","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1260,0],["2026-08-22","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-08-24","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-08-24","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-08-25","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-08-25","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n\n【備註】: 各負重7.5公斤啞鈴",0,150],["2026-08-26","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1260,0],["2026-08-26","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 25 下 x3組\n",0,150],["2026-08-28","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-08-28","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-08-28","有氧","● 距離: 5 km\n● 坡度: 12%\n● 時間: 55 分 00 秒\n● 配速: 11'00\"\n● 消耗: 557 kcal\n",0,0],["2026-08-29","練胸","● 啞鈴臥推: 27.5 kg x3組（每組8次）\n● 啞鈴上斜臥推: 17.5 kg x3組（每組8次）\n",1080,0],["2026-08-29","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n\n【備註】: 各負重5公斤啞鈴",0,150],["2026-08-29","有氧","● 距離: 4.2 km\n● 坡度: 12%\n● 時間: 49 分 00 秒\n● 配速: 11'40\"\n● 消耗: 471 kcal\n",0,0],["2026-08-31","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-08-31","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1260,0],["2026-09-02","練腿","● 槓鈴蹲舉: 90 kg x3組（每組8次）\n● 沙包分腿蹲: 35 kg x3組（每組8次）\n",3000,0],["2026-09-02","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 8 kg x3組（每組8次）\n",384,0],["2026-09-06","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n",1200,0],["2026-09-06","練腹","● 強力跨越: 30 下 x3組\n● 仰臥捲腹: 30 下 x3組\n",0,180],["2026-09-10","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-09-11","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-09-11","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-09-12","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n",1200,0],["2026-09-12","練腹","● 滾輪捲腹: 20 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,120],["2026-09-12","有氧","● 距離: 3.2 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 14'04\"\n● 消耗: 422 kcal\n",0,0],["2026-09-13","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-09-13","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-09-15","練腿","● 槓鈴蹲舉: 80 kg x4組（每組8次）\n● 槓鈴硬舉: 100 kg x3組（每組8次）\n",4960,0],["2026-09-15","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 8 kg x3組（每組8次）\n",384,0],["2026-09-16","練胸","● 啞鈴臥推: 28 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n",1152,0],["2026-09-16","練腹","● 側身抬腹: 20 下 x3組\n● 站姿滾輪捲腹（回彈）: 12 下 x3組\n",0,96],["2026-09-20","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n",1080,0],["2026-09-20","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-09-21","練腿","● 槓鈴蹲舉: 80 kg x4組（每組8次）\n● 槓鈴硬舉: 100 kg x3組（每組8次）\n",4960,0],["2026-09-21","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 8 kg x3組（每組8次）\n",384,0],["2026-09-23","練腹","● 側身抬腹: 20 下 x3組\n● 站姿滾輪捲腹（回彈）: 12 下 x3組\n",0,96],["2026-09-23","練胸","● 啞鈴臥推: 28 kg x3組（每組8次）\n● 啞鈴上斜臥推: 20 kg x3組（每組8次）\n",1152,0],["2026-09-24","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n",480,0],["2026-09-24","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-09-26","練腿","● 腿推機寬腳位: 100 kg x3組（每組8次）\n● 腿推機正常腳位: 100 kg x3組（每組8次）\n",4800,0],["2026-09-26","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-09-26","有氧","● 距離: 2 km\n● 坡度: 0%\n● 時間: 14 分 00 秒\n● 配速: 7'00\"\n● 消耗: 141 kcal\n",0,0],["2026-09-27","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1200,0],["2026-09-27","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-09-28","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n",960,0],["2026-09-28","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-09-29","練腿","● 槓鈴蹲舉: 90 kg x4組（每組8次）\n● 槓鈴硬舉: 90 kg x3組（每組8次）\n",5040,0],["2026-09-29","練臂","● 啞鈴彎舉: 8 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 8 kg x3組（每組8次）\n",384,0],["2026-10-02","有氧","● 距離: 10 km\n● 坡度: 0%\n● 時間: 1 時 03 分 29 秒\n● 配速: 6'21\"\n● 消耗: 698 kcal\n",0,0],["2026-10-06","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1200,0],["2026-10-06","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-10-07","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-10-07","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-10-10","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-10-10","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-10-11","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1200,0],["2026-10-11","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-10-12","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 7.5 kg x3組（每組8次）\n",1140,0],["2026-10-12","有氧","● 距離: 3 km\n● 坡度: 0%\n● 時間: 18 分 00 秒\n● 配速: 6'00\"\n● 消耗: 208 kcal\n",0,0],["2026-10-14","干城盃","【備註】: 集訓",0,0],["2026-10-15","干城盃","【備註】: 集訓",0,0],["2026-10-17","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1200,0],["2026-10-17","練腹","● 滾輪捲腹: 25 下 x3組\n● 側身抬腹: 20 下 x3組\n",0,135],["2026-10-17","有氧","● 距離: 3.3 km\n● 坡度: 15%\n● 時間: 46 分 30 秒\n● 配速: 14'05\"\n● 消耗: 435 kcal\n",0,0],["2026-10-19","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",1080,0],["2026-10-19","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-10-20","干城盃","【備註】: 集訓",0,0],["2026-10-21","干城盃","【備註】: 集訓",0,0],["2026-10-22","干城盃","【備註】: 集訓",0,0],["2026-10-23","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 25 kg x3組（每組8次）\n",1320,0],["2026-10-23","練腹","● 側身抬腹: 20 下 x3組\n● 站姿滾輪捲腹: 10 下 x3組\n",0,90],["2026-10-23","有氧","● 距離: 3.2 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 14'04\"\n● 消耗: 422 kcal\n",0,0],["2026-10-26","練肩","● 啞鈴肩推: 22.5 kg x3組（每組8次）\n● 啞鈴正手划船: 22.5 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",1200,0],["2026-10-26","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-10-26","有氧","● 距離: 3.3 km\n● 坡度: 15%\n● 時間: 45 分 00 秒\n● 配速: 13'38\"\n● 消耗: 433 kcal\n",0,0],["2026-10-27","干城盃","【備註】: 集訓",0,0],["2026-10-28","干城盃","【備註】: 集訓",0,0],["2026-10-29","干城盃","【備註】: 集訓",0,0],["2026-10-31","練胸","● 啞鈴臥推: 30 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 25 kg x3組（每組8次）\n",1320,0],["2026-10-31","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n",960,0],["2026-11-01","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-11-03","干城盃","【備註】: 集訓",0,0],["2026-11-04","干城盃","【備註】: 集訓",0,0],["2026-11-05","干城盃","【備註】: 集訓",0,0],["2026-11-11","干城盃","【備註】: 集訓",0,0],["2026-11-12","干城盃","【備註】: 集訓",0,0],["2026-11-15","有氧","● 距離: 10 km\n● 坡度: 0%\n● 時間: 2 時 26 分 00 秒\n● 配速: 14'36\"\n● 消耗: 475 kcal\n",0,0],["2026-11-18","練胸","● 啞鈴臥推: 20 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 14 kg x3組（每組8次）\n",816,0],["2026-11-18","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n",480,0],["2026-11-20","練腹","● 強力跨越: 25 下 x3組\n● 仰臥捲腹: 25 下 x3組\n",0,150],["2026-11-20","練腿","● 腿推機寬腳位: 100 kg x3組（每組8次）\n● 腿推機正常腳位: 120 kg x3組（每組8次）\n",5280,0],["2026-11-20","練臂","● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",240,0],["2026-11-24","練胸","● 啞鈴臥推: 22.5 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 22.5 kg x3組（每組8次）\n",1080,0],["2026-11-24","練肩","● 啞鈴肩推: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",600,0],["2026-11-25","陸軍盃","【備註】: 集訓",0,0],["2026-11-26","陸軍盃","【備註】: 集訓",0,0],["2026-11-27","陸軍盃","【備註】: 集訓",0,0],["2026-11-30","陸軍盃","【備註】: 集訓",0,0],["2026-12-02","陸軍盃","【備註】: 集訓",0,0],["2026-12-06","練胸","● 啞鈴臥推: 25 kg x3組（每組8次）\n● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n",1080,0],["2026-12-06","練肩","● 啞鈴肩推: 15 kg x3組（每組8次）\n● 啞鈴正手划船: 15 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",840,0],["2026-12-06","練腹","● 仰臥捲腹: 25 下 x3組\n● 站姿滾輪捲腹: 12 下 x3組\n",0,111],["2026-12-09","練腿","● 槓鈴蹲舉: 110 kg x3組（每組8次）\n● 槓鈴硬舉: 80 kg x3組（每組8次）\n",4560,0],["2026-12-09","練肩","● 啞鈴正手划船: 20 kg x3組（每組8次）\n",480,0],["2026-12-13","有氧","● 距離: 10 km\n● 坡度: 0%\n● 時間: 2 時 00 分 00 秒\n● 配速: 12'00\"\n● 消耗: 446 kcal\n",0,0],["2026-12-14","練胸","● 啞鈴上斜臥推30°: 20 kg x3組（每組8次）\n● 槓鈴臥推: 70 kg x3組（每組8次）\n",2160,0],["2026-12-14","練肩","● 啞鈴肩推: 16 kg x3組（每組8次）\n● 啞鈴正手划船: 20 kg x3組（每組8次）\n● 啞鈴側平舉: 5 kg x3組（每組8次）\n",984,0],["2026-12-14","練腹","● 強力跨越: 30 下 x3組\n",0,90],["2026-12-18","練腿","● 啞鈴分腿蹲: 20 kg x6組（每組8次）\n",960,0],["2026-12-18","練臂","● 啞鈴彎舉: 10 kg x3組（每組8次）\n● 啞鈴俯後臂屈伸: 10 kg x3組（每組8次）\n",480,0],["2026-12-19","練胸","● 史密斯胸推: 75 kg x4組（每組8次）\n",2400,0],["2026-12-19","練肩","● 啞鈴側平舉: 6 kg x3組（每組8次）\n● 史密斯肩推: 30 kg x3組（每組8次）\n● 繩索划船: 67.5 kg x3組（每組8次）\n",2484,0],["2026-12-19","練腹","● 仰臥捲腹: 25 下 x3組\n",0,75],["2026-12-26","練胸","● 啞鈴臥推: 20 kg x3組（每組12次）\n",720,0],["2026-12-26","練肩","● 啞鈴側平舉: 5 kg x3組（每組10次）\n",150,0],["2026-12-28","練肩","● 啞鈴側平舉: 6 kg x3組（每組8次）\n● 史密斯肩推: 25 kg x3組（每組8次）\n",744,0],["2026-12-28","練胸","● 啞鈴臥推: 24 kg x3組（每組10次）\n● 蝴蝶機: 37.5 kg x3組（每組8次）\n",1620,0],["2026-12-28","練腹","● 仰臥捲腹: 25 下 x3組\n",0,75]];
-var GR_INBODY = [{"measuredAt":"2026-07-28T16:02:01","device":"InBody 270","weight":65.9,"skeletalMuscle":33.8,"bodyFatMass":6.8,"bmi":22.9,"bodyFatPct":10.3,"bmr":1647,"score":85,"waistHipRatio":0.75,"visceralFatLevel":1,"totalBodyWater":43.4,"protein":11.8,"minerals":3.91,"smi":8.8,"rightArmMuscle":3.28,"leftArmMuscle":3.18,"trunkMuscle":25.5,"rightLegMuscle":9.37,"leftLegMuscle":9.46,"rightArmFat":0.2,"leftArmFat":0.3,"trunkFat":2.9,"rightLegFat":1.2,"leftLegFat":1.2},{"measuredAt":"2026-12-20T14:18:15","device":"InBody 270","weight":67.2,"skeletalMuscle":34.8,"bodyFatMass":6.3,"bmi":23.4,"bodyFatPct":9.4,"bmr":1686,"score":87,"waistHipRatio":0.74,"visceralFatLevel":1,"totalBodyWater":44.7,"protein":12.2,"minerals":4.03,"smi":9.1,"rightArmMuscle":3.37,"leftArmMuscle":3.32,"trunkMuscle":26,"rightLegMuscle":9.56,"leftLegMuscle":9.8,"rightArmFat":0.2,"leftArmFat":0.2,"trunkFat":2.6,"rightLegFat":1.1,"leftLegFat":1.2}];
+var GR_INBODY_SNAPSHOT = [{"measuredAt":"2026-07-28T16:02:01","device":"InBody 270","weight":65.9,"skeletalMuscle":33.8,"bodyFatMass":6.8,"bmi":22.9,"bodyFatPct":10.3,"bmr":1647,"score":85,"waistHipRatio":0.75,"visceralFatLevel":1,"totalBodyWater":43.4,"protein":11.8,"minerals":3.91,"smi":8.8,"rightArmMuscle":3.28,"leftArmMuscle":3.18,"trunkMuscle":25.5,"rightLegMuscle":9.37,"leftLegMuscle":9.46,"rightArmFat":0.2,"leftArmFat":0.3,"trunkFat":2.9,"rightLegFat":1.2,"leftLegFat":1.2},{"measuredAt":"2026-12-20T14:18:15","device":"InBody 270","weight":67.2,"skeletalMuscle":34.8,"bodyFatMass":6.3,"bmi":23.4,"bodyFatPct":9.4,"bmr":1686,"score":87,"waistHipRatio":0.74,"visceralFatLevel":1,"totalBodyWater":44.7,"protein":12.2,"minerals":4.03,"smi":9.1,"rightArmMuscle":3.37,"leftArmMuscle":3.32,"trunkMuscle":26,"rightLegMuscle":9.56,"leftLegMuscle":9.8,"rightArmFat":0.2,"leftArmFat":0.2,"trunkFat":2.6,"rightLegFat":1.1,"leftLegFat":1.2}];
+var GR_INBODY = GR_INBODY_SNAPSHOT.slice();
 var GR_COLORS = { '練胸':'#FF3B30', '練肩':'#FF9500', '練臂':'#4CD964', '練腹':'#AF52DE', '練腿':'#008080', '有氧':'#5AC8FA', 'HIIT':'#5856D6', '干城盃':'#7C6EE6', '陸軍盃':'#7C6EE6' };
 var GR_TITLES = ['練胸','練肩','練臂','練腹','練腿','有氧','HIIT','干城盃','陸軍盃'];
 var GR_WEEKDAYS = ['日','一','二','三','四','五','六'];
 var GR = { tab:'overview', workouts:[], series:[], stats:null, charts:{},
     calCursor:null, calSelected:'', growthKey:'', compareKey:'', range:0,
-    query:'', titleFilter:'', shown:60, inbodyMetric:'weight' };
+    query:'', titleFilter:'', shown:60, inbodyMetric:'weight',
+    inbodyNotice:'', inbodyShowAdd:false, inbodyConfirmDelete:'' };
 
 function grEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function grParseDate(s){ var p = String(s).split('-').map(Number); return new Date(p[0]||1970, (p[1]||1)-1, p[2]||1); }
@@ -6297,7 +6319,8 @@ var GR_INBODY_METRICS = [
 function grInBodyHtml(){
     var rows = GR_INBODY, latest = grInBodyLatest(), prev = rows.length > 1 ? rows[rows.length-2] : null;
     var s = '<section class="gr-panel"><h2>InBody 身體組成</h2>';
-    if (!latest) return s + '<p class="gr-dim-text" style="margin-top:8px">無量測資料</p></section>';
+    if (!latest) s += '<p class="gr-dim-text" style="margin-top:8px">無量測資料</p>';
+    else {
     s += '<p class="gr-dim-text gr-num" style="margin-top:4px">' + grEsc(grFmtMeasuredAt(latest.measuredAt)) +
         (latest.device ? ' · ' + grEsc(latest.device) : '') + ' · 共 ' + rows.length + ' 筆</p>';
     var cards = [['體重', latest.weight, 'kg'], ['骨骼肌量', latest.skeletalMuscle, 'kg'],
@@ -6324,7 +6347,9 @@ function grInBodyHtml(){
         }
         s += '</p>';
     }
-    s += '</section>';
+    }
+    s += grInBodyImportHtml() + '</section>';
+    if (!latest) return s;
     var seg = [['右臂', latest.rightArmMuscle, latest.rightArmFat], ['左臂', latest.leftArmMuscle, latest.leftArmFat],
         ['軀幹', latest.trunkMuscle, latest.trunkFat], ['右腿', latest.rightLegMuscle, latest.rightLegFat],
         ['左腿', latest.leftLegMuscle, latest.leftLegFat]];
@@ -6358,15 +6383,210 @@ function grInBodyHtml(){
         : '<p class="gr-dim-text" style="margin-top:12px">資料不足 · ' + chartData.length + ' 筆</p>';
     s += '</section>';
     s += '<section class="gr-panel"><h2>量測紀錄</h2><ul class="gr-list">' + rows.slice().reverse().map(function(r){
-        return '<li><div class="gr-num" style="font-weight:800;font-size:.92rem">' + grEsc(grFmtMeasuredAt(r.measuredAt)) +
+        var del = GR.inbodyConfirmDelete === r.measuredAt
+            ? '<span class="gr-del-confirm"><button type="button" class="gr-del-yes" onclick="grInBodyDelete(\'' + r.measuredAt + '\')">確定刪除</button>' +
+              '<button type="button" onclick="grInBodyCancelDelete()">取消</button></span>'
+            : '<button type="button" class="gr-del-btn" aria-label="刪除 ' + grEsc(grFmtMeasuredAt(r.measuredAt)) + ' 量測" ' +
+              'onclick="grInBodyAskDelete(\'' + r.measuredAt + '\')">刪除</button>';
+        return '<li style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="min-width:0">' +
+            '<div class="gr-num" style="font-weight:800;font-size:.92rem;white-space:nowrap">' + grEsc(grFmtMeasuredAt(r.measuredAt)) +
             (r.device ? ' · ' + grEsc(r.device) : '') + '</div>' +
-            '<div class="gr-small" style="margin-top:2px">體重 ' + (r.weight == null ? '–' : grNum(r.weight)) + ' kg · 骨骼肌 ' +
+            '<div class="gr-small" style="margin-top:2px;white-space:nowrap">體重 ' + (r.weight == null ? '–' : grNum(r.weight)) + ' kg · 骨骼肌 ' +
             (r.skeletalMuscle == null ? '–' : grNum(r.skeletalMuscle)) + ' kg · 體脂率 ' +
-            (r.bodyFatPct == null ? '–' : grNum(r.bodyFatPct)) + '%</div></li>';
+            (r.bodyFatPct == null ? '–' : grNum(r.bodyFatPct)) + '%</div></div>' + del + '</li>';
     }).join('') + '</ul></section>';
     return s;
 }
 function grInBodyMetric(k){ GR.inbodyMetric = k; grRenderBody(); }
+
+/* ---- InBody 匯入／手動新增／刪除（與健身紀錄空間相同規則） ---- */
+var GR_INBODY_FIELDS = ['weight','skeletalMuscle','muscleMass','bodyFatMass','bmi','bodyFatPct','bmr','score',
+    'waistHipRatio','waistCm','visceralFatArea','visceralFatLevel','totalBodyWater','protein','minerals','smi',
+    'rightArmMuscle','leftArmMuscle','trunkMuscle','rightLegMuscle','leftLegMuscle',
+    'rightArmFat','leftArmFat','trunkFat','rightLegFat','leftLegFat'];
+var GR_INBODY_CSV_MAP = [
+    ['體重','weight'], ['骨骼肌量','skeletalMuscle'], ['肌肉量','muscleMass'],
+    ['體脂肪重','bodyFatMass'], ['BMI','bmi'], ['體脂肪率','bodyFatPct'], ['體脂率','bodyFatPct'],
+    ['基礎代謝率','bmr'], ['InBody 分數','score'], ['InBody分數','score'],
+    ['右臂肌肉量','rightArmMuscle'], ['左臂肌肉量','leftArmMuscle'],
+    ['身體肌肉量','trunkMuscle'], ['軀幹肌肉量','trunkMuscle'],
+    ['右腿肌肉量','rightLegMuscle'], ['左腿肌肉量','leftLegMuscle'],
+    ['右臂體脂肪','rightArmFat'], ['左臂體脂肪','leftArmFat'],
+    ['身體體脂肪','trunkFat'], ['軀幹體脂肪','trunkFat'],
+    ['右腿體脂肪','rightLegFat'], ['左腿體脂肪','leftLegFat'],
+    ['腰部與臀部脂肪百分比','waistHipRatio'], ['腰臀比','waistHipRatio'], ['腰圍','waistCm'],
+    ['內臟脂肪面積','visceralFatArea'], ['內臟脂肪等級','visceralFatLevel'],
+    ['體水分','totalBodyWater'], ['蛋白質','protein'], ['無機質','minerals'],
+    ['骨骼肌指數','smi']
+];
+function grSanitizeInBodyRow(r){
+    if (!r || typeof r !== 'object') return null;
+    var at = String(r.measuredAt || '');
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at)) at += ':00';
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(at)) return null;
+    var weight = Number(r.weight);
+    if (!isFinite(weight) || weight <= 0) return null;
+    var out = { measuredAt:at };
+    var device = String(r.device || '').trim().slice(0, 40);
+    if (device) out.device = device;
+    GR_INBODY_FIELDS.forEach(function(k){
+        if (r[k] == null || r[k] === '') return;
+        var v = Number(r[k]);
+        if (isFinite(v) && v >= 0) out[k] = v;
+    });
+    return out;
+}
+function grInBodyLocal(){
+    var local = null;
+    try { local = JSON.parse(localStorage.getItem('gym_inbody') || 'null'); } catch(e){ local = null; }
+    if (!local || typeof local !== 'object') local = {};
+    return {
+        rows: Array.isArray(local.rows) ? local.rows.map(grSanitizeInBodyRow).filter(Boolean) : [],
+        deleted: Array.isArray(local.deleted) ? local.deleted.filter(function(x){ return typeof x === 'string'; }) : []
+    };
+}
+function grLoadInBody(){
+    var local = grInBodyLocal(), deleted = {}, map = {};
+    local.deleted.forEach(function(at){ deleted[at] = 1; });
+    GR_INBODY_SNAPSHOT.forEach(function(r){ if (!deleted[r.measuredAt]) map[r.measuredAt] = r; });
+    local.rows.forEach(function(r){ if (!deleted[r.measuredAt]) map[r.measuredAt] = r; });
+    GR_INBODY = Object.keys(map).map(function(k){ return map[k]; })
+        .sort(function(a, b){ return a.measuredAt < b.measuredAt ? -1 : a.measuredAt > b.measuredAt ? 1 : 0; });
+}
+function grSaveInBodyLocal(local){
+    try { localStorage.setItem('gym_inbody', JSON.stringify(local)); } catch(e){}
+    grLoadInBody();
+    if (typeof autoUploadExerciseChange === 'function') autoUploadExerciseChange();
+}
+function grImportInBodyRows(rows){
+    var clean = rows.map(grSanitizeInBodyRow).filter(Boolean);
+    if (!clean.length) return 0;
+    var local = grInBodyLocal(), byAt = {};
+    local.rows.forEach(function(r){ byAt[r.measuredAt] = r; });
+    clean.forEach(function(r){ byAt[r.measuredAt] = r; });
+    local.rows = Object.keys(byAt).map(function(k){ return byAt[k]; });
+    local.deleted = local.deleted.filter(function(at){ return !byAt[at]; });
+    grSaveInBodyLocal(local);
+    return clean.length;
+}
+function grSplitCsvLine(line){
+    var cells = [], cur = '', quoted = false;
+    for (var i = 0; i < line.length; i++){
+        var c = line[i];
+        if (quoted){
+            if (c === '"'){ if (line[i+1] === '"'){ cur += '"'; i++; } else quoted = false; }
+            else cur += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ','){ cells.push(cur); cur = ''; }
+        else cur += c;
+    }
+    cells.push(cur);
+    return cells;
+}
+function grParseInBodyCsv(text){
+    var lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(function(l){ return l.trim(); });
+    if (lines.length < 2) return [];
+    var headers = grSplitCsvLine(lines[0]).map(function(h){ return h.trim(); });
+    var rows = [];
+    lines.slice(1).forEach(function(line){
+        var cells = grSplitCsvLine(line).map(function(c){ return c.trim(); });
+        var row = {};
+        headers.forEach(function(h, i){
+            var v = cells[i] == null ? '' : cells[i];
+            if (h === '日期' || h === '測量日期' || h === '量測日期' || h === '量測時間' || h === '測量時間'){
+                var d = v.replace(/\D/g, '');
+                if (d.length >= 12) row.measuredAt = d.slice(0,4) + '-' + d.slice(4,6) + '-' + d.slice(6,8) +
+                    'T' + d.slice(8,10) + ':' + d.slice(10,12) + ':' + (d.slice(12,14) || '00');
+                else if (d.length >= 8) row.measuredAt = d.slice(0,4) + '-' + d.slice(4,6) + '-' + d.slice(6,8) + 'T12:00:00';
+            } else if (h === '測量設備' || h === '量測設備' || h === '設備'){
+                if (v) row.device = /^\d+$/.test(v) ? 'InBody ' + v : v;
+            } else {
+                for (var j = 0; j < GR_INBODY_CSV_MAP.length; j++){
+                    if (h.indexOf(GR_INBODY_CSV_MAP[j][0]) === 0){
+                        if (v !== '-' && v !== '') row[GR_INBODY_CSV_MAP[j][1]] = Number(v);
+                        break;
+                    }
+                }
+            }
+        });
+        var clean = grSanitizeInBodyRow(row);
+        if (clean) rows.push(clean);
+    });
+    return rows;
+}
+function grInBodyImportHtml(){
+    var now = new Date(), pad = function(n){ return String(n).padStart(2, '0'); };
+    var when = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()) +
+        'T' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    var s = '<div class="gr-btn-row">' +
+        '<button type="button" class="gr-btn gr-btn-primary" onclick="grInBodyPickFile()">匯入 InBody CSV</button>' +
+        '<button type="button" class="gr-btn" aria-expanded="' + GR.inbodyShowAdd + '" onclick="grInBodyToggleAdd()">' +
+        (GR.inbodyShowAdd ? '收起' : '＋ 手動新增量測') + '</button></div>' +
+        '<input id="gr-inbody-file" type="file" accept=".csv,text/csv" style="display:none" aria-label="選擇 InBody CSV 檔案" onchange="grInBodyFileChange(event)">';
+    if (GR.inbodyNotice) s += '<p class="gr-notice" role="status">' + grEsc(GR.inbodyNotice) + '</p>';
+    if (GR.inbodyShowAdd){
+        s += '<div class="gr-form">' +
+            '<div class="gr-field-full"><label for="gr-inbody-when">量測時間</label>' +
+            '<input id="gr-inbody-when" class="gr-input" type="datetime-local" value="' + when + '"></div>' +
+            '<div><label for="gr-inbody-weight">體重（kg）</label>' +
+            '<input id="gr-inbody-weight" class="gr-input" type="number" inputmode="decimal" step="0.1" min="0"></div>' +
+            '<div><label for="gr-inbody-muscle">骨骼肌量（kg）</label>' +
+            '<input id="gr-inbody-muscle" class="gr-input" type="number" inputmode="decimal" step="0.1" min="0"></div>' +
+            '<div><label for="gr-inbody-fat">體脂率（%）</label>' +
+            '<input id="gr-inbody-fat" class="gr-input" type="number" inputmode="decimal" step="0.1" min="0"></div>' +
+            '<div><label for="gr-inbody-score">InBody 分數</label>' +
+            '<input id="gr-inbody-score" class="gr-input" type="number" inputmode="numeric" step="1" min="0"></div>' +
+            '<button type="button" class="gr-btn gr-btn-primary gr-field-full" style="margin-top:0" onclick="grInBodyAddSubmit()">新增量測</button></div>';
+    }
+    return s;
+}
+function grInBodyPickFile(){
+    var input = document.getElementById('gr-inbody-file');
+    if (input) input.click();
+}
+function grInBodyFileChange(event){
+    var file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e){
+        var parsed = grParseInBodyCsv(e.target.result);
+        if (!parsed.length){ GR.inbodyNotice = '找不到量測資料'; grRenderBody(); return; }
+        grImportInBodyRows(parsed);
+        GR.inbodyNotice = '匯入完成 · 共 ' + GR_INBODY.length + ' 筆';
+        grRenderBody();
+    };
+    reader.onerror = function(){ GR.inbodyNotice = '匯入失敗：無法讀取檔案'; grRenderBody(); };
+    reader.readAsText(file);
+}
+function grInBodyToggleAdd(){ GR.inbodyShowAdd = !GR.inbodyShowAdd; grRenderBody(); }
+function grInBodyAddSubmit(){
+    var val = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    var num = function(id){ var v = val(id); return v === '' ? null : Number(v); };
+    var row = grSanitizeInBodyRow({
+        measuredAt: val('gr-inbody-when'),
+        weight: num('gr-inbody-weight'),
+        skeletalMuscle: num('gr-inbody-muscle'),
+        bodyFatPct: num('gr-inbody-fat'),
+        score: num('gr-inbody-score')
+    });
+    if (!row){ GR.inbodyNotice = '請輸入量測時間與體重'; grRenderBody(); return; }
+    grImportInBodyRows([row]);
+    GR.inbodyShowAdd = false;
+    GR.inbodyNotice = '已新增';
+    grRenderBody();
+}
+function grInBodyAskDelete(at){ GR.inbodyConfirmDelete = at; grRenderBody(); }
+function grInBodyCancelDelete(){ GR.inbodyConfirmDelete = ''; grRenderBody(); }
+function grInBodyDelete(at){
+    var local = grInBodyLocal();
+    local.rows = local.rows.filter(function(r){ return r.measuredAt !== at; });
+    var inSnapshot = GR_INBODY_SNAPSHOT.some(function(r){ return r.measuredAt === at; });
+    if (inSnapshot && local.deleted.indexOf(at) < 0) local.deleted.push(at);
+    GR.inbodyConfirmDelete = '';
+    grSaveInBodyLocal(local);
+    grRenderBody();
+}
 
 function grRecordsHtml(){
     var titles = GR_TITLES.filter(function(t){ return GR.workouts.some(function(w){ return w.title === t; }); });
@@ -6447,6 +6667,7 @@ function grSetTab(tab){
     }
 }
 function renderGymRecords(){
+    grLoadInBody();
     GR.workouts = grLoadWorkouts();
     GR.series = grBuildSeries(GR.workouts);
     GR.stats = grComputeStats(GR.workouts);
