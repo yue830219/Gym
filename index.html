@@ -277,16 +277,22 @@
         body.main-screen-locked .card[data-type].active { margin-bottom:0; }
         body.main-screen-locked .training-scroll-content { height:auto !important; min-height:0; overflow:visible; }
 
-        /* 計時結束時的紅色全螢幕閃爍動畫背景疊加層 */
-        .flash-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1500; display: none; pointer-events: none; }
+        /* 計時結束時的紅白全螢幕閃爍疊加層。
+           2027-01-01 使用者定案：要在所有畫面最上層——高於計時器半窗（9000）、
+           側邊欄（3000）、帳號彈窗（12000）、新手導覽（99999）、橫向提示（100000）
+           與分享載入畫面（9999999），只讓提示視窗（#delete-modal）蓋在它上面，
+           閃爍透出提示視窗的半透明遮罩、視窗本體保持可讀。pointer-events:none 不擋按鈕。 */
+        .flash-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 99999998; display: none; pointer-events: none; }
         .flash-active { display: block; animation: alarm-flash 0.7s infinite; }
         @keyframes alarm-flash { 0% { background-color: rgba(255, 0, 0, 0.4); } 50% { background-color: rgba(255, 255, 255, 0); } 100% { background-color: rgba(255, 0, 0, 0.4); } }
 
         /* ==========================================================================
            6. 互動彈窗與切換開關 (Modals & Switches)
            ========================================================================== */
-        /* 共用 Modal 彈窗樣式 */
-        #delete-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+        /* 共用 Modal 彈窗樣式（計時結束提示視窗也用這個）。
+           2027-01-01 使用者定案：提示視窗要在所有畫面最上層，連計時器半窗與
+           紅白閃爍層（99999998）都要蓋過去，計時結束才不會被倒計時彈窗擋住。 */
+        #delete-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999999; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
         .modal-content { 
             background: rgba(255, 255, 255, 0.8); 
             backdrop-filter: blur(20px);
@@ -3053,7 +3059,8 @@ function closeTour() {
     document.removeEventListener('keydown', handleTourKeyboard);
     localStorage.setItem('has_seen_tour_v3', 'true');
     showNotice('準備完成！', '開始記錄今天的訓練吧！', false);
-    document.getElementById('delete-modal').style.zIndex = "99999";
+    // 提示視窗 z-index 已在 CSS 定為全站最高（99999999），不要再 inline 覆寫：
+    // 舊值 99999 會殘留並把之後的計時結束提示壓到閃爍層與橫向提示之下。
 }
 
 function handleTourKeyboard(event) {
