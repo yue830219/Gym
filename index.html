@@ -964,6 +964,7 @@
         .gym-setting-range-val{min-width:42px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
         .gym-setting-btn{flex:0 0 auto;border:none;border-radius:10px;padding:9px 14px;background:var(--primary-soft);color:var(--primary);font-size:.92rem;font-weight:800;cursor:pointer}
         .gym-setting-btn:active{transform:scale(.96)}
+        .gym-setting-btn.is-playing{background:rgba(255,59,48,.14);color:#FF3B30}
         .gym-segmented{display:flex;flex:0 0 auto;background:var(--fill);border-radius:10px;padding:3px;gap:2px}
         .gym-segmented button{border:none;background:transparent;color:var(--text-2);border-radius:8px;padding:7px 13px;font-size:.92rem;font-weight:800;cursor:pointer}
         .gym-segmented button.active{background:var(--surface-solid);color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.14)}
@@ -1490,7 +1491,7 @@
                     <div class="gym-setting-row"><div class="gym-setting-leading"><span class="gym-setting-icon" style="background:rgba(255,59,48,.12);color:#FF3B30;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg></span><span class="gym-setting-copy"><strong>畫面閃爍</strong><small>計時結束時以畫面閃爍提醒</small></span></div><label class="switch"><input type="checkbox" id="cfg-flash-enable" onchange="saveFlashSetting()"><span class="slider"></span></label></div>
                     <div class="gym-setting-row"><div class="gym-setting-leading"><span class="gym-setting-icon" style="background:rgba(52,199,89,.12);color:#34C759;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 18h6"/></svg></span><span class="gym-setting-copy"><strong>保持螢幕常亮</strong><small>訓練期間避免螢幕自動鎖定</small></span></div><label class="switch"><input type="checkbox" id="cfg-wake-enable" onchange="toggleWakeLockSetting()"><span class="slider"></span></label></div>
                     <div class="gym-setting-row"><div class="gym-setting-leading"><span class="gym-setting-icon" style="background:rgba(175,82,222,.12);color:#AF52DE;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M3 8v8M21 8v8"/></svg></span><span class="gym-setting-copy"><strong>計時結束震動</strong><small>倒數剩 10 秒與結束時震動提醒</small></span></div><label class="switch"><input type="checkbox" id="cfg-vibrate-enable" onchange="updateAppSettingFromUI()"><span class="slider"></span></label></div>
-<div class="gym-setting-row"><div class="gym-setting-leading"><span class="gym-setting-icon" style="background:rgba(255,149,0,.14);color:#FF9500;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="gym-setting-copy"><strong>鈴聲音量</strong><small>計時結束鈴聲的大小</small></span></div><div class="gym-setting-range-wrap"><input type="range" id="cfg-alarm-volume" class="gym-setting-range" min="0" max="100" step="5" oninput="updateAppSettingFromUI()"><span class="gym-setting-range-val" id="cfg-alarm-volume-val">100%</span><button type="button" class="gym-setting-btn" onclick="previewAlarmSound()">試聽</button></div></div>
+<div class="gym-setting-row"><div class="gym-setting-leading"><span class="gym-setting-icon" style="background:rgba(255,149,0,.14);color:#FF9500;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="gym-setting-copy"><strong>鈴聲音量</strong><small>計時結束鈴聲的大小</small></span></div><div class="gym-setting-range-wrap"><input type="range" id="cfg-alarm-volume" class="gym-setting-range" min="0" max="100" step="1" oninput="updateAppSettingFromUI()"><span class="gym-setting-range-val" id="cfg-alarm-volume-val">100%</span><button type="button" id="cfg-alarm-preview-btn" class="gym-setting-btn" aria-pressed="false" onclick="previewAlarmSound()">試聽</button></div></div>
 <div class="gym-setting-row"><div class="gym-setting-leading"><span class="gym-setting-icon" style="background:rgba(88,86,214,.12);color:#5856D6;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M5 3 2 6M22 6l-3-3"/></svg></span><span class="gym-setting-copy"><strong>懸浮鬧鐘快捷鍵</strong><small>在紀錄訓練頁顯示鬧鐘按鈕</small></span></div><label class="switch"><input type="checkbox" id="cfg-show-timer-fab" onchange="updateAppSettingFromUI()"><span class="slider"></span></label></div>
                 </div>
             </section>
@@ -1695,6 +1696,10 @@ let timerPausedRemaining = 0;
 let alarmAudioContext = null;
 let alarmAudioBuffer = null;
 let alarmAudioSource = null;
+let alarmAudioGain = null; // 正在播放的鈴聲 gain 節點，拖滑桿時即時改這個才聽得到變化
+let alarmPreviewPlaying = false;
+let alarmPreviewTimer = null;
+let alarmPreviewToken = 0; // 每次開始/停止試聽遞增，作廢還在載入中的舊試聽
 const GYM_NOTIFICATION_WORKER_URL = 'https://subscription-notifications.yue830219.workers.dev';
 const GYM_WORKOUT_REMINDER_KEY = 'gym_workout_reminder_started_at';
 const GYM_WORKOUT_REMINDER_DAYS = [2, 3, 4, 5, 7];
@@ -2737,6 +2742,7 @@ function toggleSidebar() {
 
 // 處理由側邊欄選單點擊後的主面板頁面流轉切換
 function handleMenuClick(action) {
+    if (action !== 'settings' && alarmPreviewPlaying) stopAlarmSound(); // 離開設定就停試聽，不要跟著響到別頁
     const sidebar = document.getElementById('sidebar');
     if (sidebar && sidebar.classList.contains('active')) toggleSidebar();
     if (action === 'timer') { openTimerSheet(); return; }
@@ -2996,11 +3002,7 @@ function showNotice(title, content, showDelete) {
 // 關閉提示視窗，並確保強制停止正在大響的計時鬧鈴與閃動圖層
 function closeModal() {
     isNoticeOpen = false; // 卡片關閉時，將狀態設定回 false
-    var alarm = document.getElementById('alarm-sound');
-    if (alarm) {
-        alarm.pause();
-        alarm.currentTime = 0;
-    }
+    stopAlarmSound(); // <audio> 與 WebAudio 兩條路徑一起停，不然 iOS 鈴聲關不掉
     document.getElementById('flash-screen').classList.remove('flash-active');
     document.getElementById('delete-modal').style.display = 'none';
     currentEventInfo = null;
@@ -3815,13 +3817,7 @@ function resetTimer() {
     timerFinishedNotified = false;
     localStorage.removeItem('gym_timer_ends_at');
     syncGymTimerPush(null).catch(error => console.warn('取消背景計時通知失敗：', error));
-    var alarm = document.getElementById('alarm-sound');
-    alarm.pause();
-    alarm.currentTime = 0;
-    if (alarmAudioSource) {
-        try { alarmAudioSource.stop(); } catch (error) {}
-        alarmAudioSource = null;
-    }
+    stopAlarmSound();
     updateTimerDisplay("00:00");
     setNum = 0;
     var sc=document.getElementById('set-counter'); sc.innerText = ""; sc.classList.remove('show');
@@ -3944,19 +3940,74 @@ async function prepareIOSAlarmAudio() {
     }
 }
 
-function playIOSAlarmAudio() {
-    if (!alarmAudioContext || !alarmAudioBuffer) return;
+/* 鈴聲音量（2027-01-01 修正試聽調了沒感覺、按了關不掉）：
+   iOS 上 <audio>.volume 是唯讀的、設了沒作用，音量只能靠 WebAudio gain，
+   所以 gain 節點要留著（alarmAudioGain），拖滑桿時即時改它；
+   曲線用平方而非線性，滑桿百分比才接近聽起來的大小
+   （線性時 100%→70% 只小一點點、20% 還是很大聲，像沒調一樣）。 */
+function alarmVolumeGain(volumePercent) {
+    const v = Math.max(0, Math.min(100, Number(volumePercent) || 0)) / 100;
+    return v * v;
+}
+function setAlarmPreviewButton(playing) {
+    const btn = document.getElementById('cfg-alarm-preview-btn');
+    if (!btn) return;
+    btn.textContent = playing ? '停止' : '試聽';
+    btn.classList.toggle('is-playing', !!playing);
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+}
+function stopIOSAlarmSource() {
     if (alarmAudioSource) {
-        try { alarmAudioSource.stop(); } catch (error) {}
+        const source = alarmAudioSource;
+        alarmAudioSource = null;
+        source.onended = null;
+        try { source.stop(); } catch (error) {}
+        try { source.disconnect(); } catch (error) {}
     }
-    alarmAudioSource = alarmAudioContext.createBufferSource();
-    alarmAudioSource.buffer = alarmAudioBuffer;
+    if (alarmAudioGain) {
+        try { alarmAudioGain.disconnect(); } catch (error) {}
+        alarmAudioGain = null;
+    }
+}
+/* 停止所有鈴聲：試聽、計時結束鈴聲、WebAudio 與 <audio> 兩條路徑一起停，
+   並作廢還在載入中的試聽（載入完不會自己又響起來），按鈕回到「試聽」。 */
+function stopAlarmSound() {
+    alarmPreviewToken++;
+    alarmPreviewPlaying = false;
+    if (alarmPreviewTimer) { clearTimeout(alarmPreviewTimer); alarmPreviewTimer = null; }
+    stopIOSAlarmSource();
+    const alarm = document.getElementById('alarm-sound');
+    if (alarm) {
+        alarm.loop = false;
+        alarm.pause();
+        try { alarm.currentTime = 0; } catch (error) {}
+    }
+    setAlarmPreviewButton(false);
+}
+function playIOSAlarmAudio(options) {
+    if (!alarmAudioContext || !alarmAudioBuffer) return false;
+    stopIOSAlarmSource();
+    const source = alarmAudioContext.createBufferSource();
+    source.buffer = alarmAudioBuffer;
+    source.loop = !!(options && options.loop);
     const gain = alarmAudioContext.createGain();
-    gain.gain.value = getAppSettings().alarmVolume / 100;
-    alarmAudioSource.connect(gain);
+    gain.gain.value = alarmVolumeGain(getAppSettings().alarmVolume);
+    source.connect(gain);
     gain.connect(alarmAudioContext.destination);
-    alarmAudioSource.onended = () => { alarmAudioSource = null; };
-    alarmAudioSource.start(0);
+    alarmAudioSource = source;
+    alarmAudioGain = gain;
+    source.onended = () => {
+        if (alarmAudioSource !== source) return;
+        alarmAudioSource = null;
+        if (alarmAudioGain === gain) alarmAudioGain = null;
+        if (alarmPreviewPlaying) {
+            alarmPreviewPlaying = false;
+            if (alarmPreviewTimer) { clearTimeout(alarmPreviewTimer); alarmPreviewTimer = null; }
+            setAlarmPreviewButton(false);
+        }
+    };
+    source.start(0);
+    return true;
 }
 
 async function showTimerFinishedNotification() {
@@ -4009,7 +4060,11 @@ function startTimer(s) {
     clearInterval(countdown);
     var display = document.querySelector('#timer-display');
     var alarm = document.getElementById('alarm-sound');
+    stopAlarmSound(); // 先停掉試聽/上一輪鈴聲，試聽按鈕也回到「試聽」
     alarm.load(); // 預載音訊，防止移動端瀏覽器因安全阻擋而無法播放
+    // iOS 的 <audio>.volume 設了沒作用，計時結束要走 WebAudio gain 才調得了音量；
+    // 趁這次按鈕操作先把鈴聲載入解碼好，結束時才能直接播
+    if (isIOSDevice()) prepareIOSAlarmAudio().catch(function() {});
     var then = Date.now() + s * 1000;
     timerEndsAt = then;
     timerFinishedNotified = false;
@@ -4030,8 +4085,13 @@ function startTimer(s) {
             syncTimerPauseButton();
             // 時間到！觸發聲音與畫面閃爍機制
             if (localStorage.getItem('cfg_sound_enable') === "true") {
-                alarm.volume = getAppSettings().alarmVolume / 100;
-                alarm.play().catch(error => console.warn('提示音樂播放失敗：', error));
+                stopAlarmSound(); // 先停試聽/舊鈴聲，避免兩邊一起響
+                // iOS 走 WebAudio gain，鈴聲音量設定才真的有效；載不到才退回 <audio>
+                if (!(isIOSDevice() && playIOSAlarmAudio())) {
+                    alarm.loop = false;
+                    alarm.volume = alarmVolumeGain(getAppSettings().alarmVolume);
+                    alarm.play().catch(error => console.warn('提示音樂播放失敗：', error));
+                }
             }
             if (getAppSettings().vibrate && 'vibrate' in navigator) navigator.vibrate([300, 100, 300]);
             if (localStorage.getItem('cfg_flash_enable') === "true") {
@@ -4492,7 +4552,13 @@ function applyAppSettings() {
     document.body.dataset.fontSize = st.fontSize;
     document.body.dataset.themeColor = st.themeColor;
     const alarm = document.getElementById('alarm-sound');
-    if (alarm) alarm.volume = st.alarmVolume / 100;
+    if (alarm) alarm.volume = alarmVolumeGain(st.alarmVolume);
+    // 試聽/鈴聲播放中拖滑桿：即時改正在響的那個 gain，邊拖邊聽到變化
+    if (alarmAudioGain && alarmAudioContext) {
+        const now = alarmAudioContext.currentTime;
+        alarmAudioGain.gain.cancelScheduledValues(now);
+        alarmAudioGain.gain.setTargetAtTime(alarmVolumeGain(st.alarmVolume), now, 0.03);
+    }
     if (!st.swipeDelete && typeof closeAllSwipeItems === 'function') closeAllSwipeItems(null);
     if (typeof updateAddExerciseFab === 'function') updateAddExerciseFab();
     syncAppHeaderOffset(); // 字體大小改變標題列高度，內容留位同步跟上
@@ -4559,22 +4625,38 @@ function markCloudSyncSuccess() {
     localStorage.setItem('gym_last_sync_at', new Date().toISOString());
     syncAppSettingsUI();
 }
+/* 試聽是開關：按一次開始（按鈕變「停止」）、再按一次立刻關掉。
+   播放中拖音量滑桿即時生效（applyAppSettings 改 gain / volume），
+   試聽循環播放 8 秒，給足邊聽邊調的時間，時間到或按停止就停。 */
 async function previewAlarmSound() {
-    const volume = getAppSettings().alarmVolume / 100;
+    if (alarmPreviewPlaying) { stopAlarmSound(); return; }
+    const token = ++alarmPreviewToken;
+    alarmPreviewPlaying = true;
+    setAlarmPreviewButton(true); // 載入中就先顯示「停止」，這時按也能取消
+    const scheduleAutoStop = function() {
+        alarmPreviewTimer = setTimeout(function() {
+            if (token === alarmPreviewToken) stopAlarmSound();
+        }, 8000);
+    };
     try {
         if (isIOSDevice()) {
             const wasEnabled = localStorage.getItem('cfg_sound_enable');
             if (wasEnabled !== 'true') localStorage.setItem('cfg_sound_enable', 'true');
             await prepareIOSAlarmAudio();
             if (wasEnabled !== 'true') localStorage.setItem('cfg_sound_enable', wasEnabled || 'false');
-            if (alarmAudioBuffer) { playIOSAlarmAudio(); setTimeout(function(){ if (alarmAudioSource) { try{alarmAudioSource.stop();}catch(e){} alarmAudioSource=null; } }, 3000); return; }
+            if (token !== alarmPreviewToken) return; // 載入中被按停止，不要再響
+            if (alarmAudioBuffer && playIOSAlarmAudio({ loop: true })) { scheduleAutoStop(); return; }
         }
         const alarm = document.getElementById('alarm-sound');
-        alarm.volume = volume;
+        alarm.loop = true;
+        alarm.volume = alarmVolumeGain(getAppSettings().alarmVolume);
         alarm.currentTime = 0;
         await alarm.play();
-        setTimeout(function(){ alarm.pause(); alarm.currentTime = 0; }, 3000);
+        if (token !== alarmPreviewToken) { alarm.pause(); alarm.currentTime = 0; return; }
+        scheduleAutoStop();
     } catch (error) {
+        if (token !== alarmPreviewToken) return; // 使用者自己按停止造成的，不算失敗
+        stopAlarmSound();
         showNotice('試聽失敗', '目前無法播放鈴聲，請確認鈴聲檔案與裝置音量。', false);
     }
 }
