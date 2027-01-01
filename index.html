@@ -837,8 +837,8 @@
         body.dark-mode .gym-setting-copy small,body.dark-mode .gym-backup-card small{color:#AEAEB2}
         /* 日曆分享按鈕字級與其他頁儲存鈕接近 */
         #share-btns-container .btn-record{font-size:.98rem !important;padding:14px 8px !important}
-        /* FAB 浮在儲存鈕右下角時不蓋文字：按鈕文字區右側預留 */
-        .card[data-type="chest"] > .btn-calendar-only,.card[data-type="shoulder"] > .btn-calendar-only,.card[data-type="arm"] > .btn-calendar-only,.card[data-type="abs"] > .btn-calendar-only,.card[data-type="leg-strength"] > .btn-calendar-only,.card[data-type="custom-training"] > .btn-calendar-only{padding-right:64px}
+        /* 「儲存到日曆」圖示＋文字整組置中：左右 padding 對稱，不可只加右側（會把文字推偏） */
+        .card[data-type] > .btn-calendar-only{justify-content:center;text-align:center;padding-left:17px;padding-right:17px}
 
         /* ===== 卡片頂部留白收緊（2026-12-20 截圖修正） ===== */
         /* 分頁列到卡片間距：呼吸感但不留太多白（2026-12-20 截圖修正） */
