@@ -1095,7 +1095,38 @@
         #app-scroll{position:relative;inset:auto;flex:1 1 auto;min-height:0;padding-top:0}
         body.secondary-page-active #main-title,body.secondary-page-active .tab-menu{display:none !important}
 
-    
+        /* ===== 最底下黑邊移除・畫面延伸到螢幕底（2027-01-01 使用者截圖回報） =====
+           主畫面 PWA／描述檔 Web Clip 全螢幕開啟時，black-translucent 讓內容
+           延伸到狀態列底下，但 iOS 回報的視窗高度少了上方 safe-area 一截：
+           100dvh／100% 都比實體螢幕矮 env(safe-area-inset-top)
+           （截圖量到黑邊 47pt，正好等於該機上方 safe-area），
+           body 鎖 100dvh 就在最底下留一條黑邊、內容被切在黑邊上緣。
+           只有 100vh 等於實體螢幕全高，根元素改 100vh 後 iOS 會把視窗
+           撐滿全螢幕，固定定位的「＋」與計時膠囊也跟著落到真正的底部。
+           只在全螢幕模式套用：Safari 分頁裡 100vh 會超出工具列後方，
+           分頁維持上面的 100dvh 不變。iOS 上 display-mode media query
+           不一定會命中，另靠 head 的小 script 以 navigator.standalone
+           加 html.ios-standalone 雙保險（描述檔 Web Clip 同樣是 standalone）。
+           全屏遮罩／側邊欄／底部半窗的容器一併改 100vh，
+           開啟時才不會在它們下方又露出一條黑邊。 */
+        @media (display-mode: standalone), (display-mode: fullscreen){
+            html,body,body.main-screen-locked,body.scroll-locked{height:100vh}
+            body.tour-locked,body.loading-locked{height:100vh !important}
+            .sidebar,#tour-mask,#loading-screen,.overlay,#delete-modal,
+            #add-exercise-overlay,#gym-account-modal,#unit-menu-overlay,#timer-sheet-overlay{height:100vh}
+            #choice-modal{height:100vh !important}
+            #timer-sheet-overlay.fullscreen #timer-fullscreen{height:100vh;max-height:100vh}
+        }
+        html.ios-standalone,html.ios-standalone body,
+        html.ios-standalone body.main-screen-locked,html.ios-standalone body.scroll-locked{height:100vh}
+        html.ios-standalone body.tour-locked,html.ios-standalone body.loading-locked{height:100vh !important}
+        html.ios-standalone .sidebar,html.ios-standalone #tour-mask,html.ios-standalone #loading-screen,
+        html.ios-standalone .overlay,html.ios-standalone #delete-modal,
+        html.ios-standalone #add-exercise-overlay,html.ios-standalone #gym-account-modal,
+        html.ios-standalone #unit-menu-overlay,html.ios-standalone #timer-sheet-overlay{height:100vh}
+        html.ios-standalone #choice-modal{height:100vh !important}
+        html.ios-standalone #timer-sheet-overlay.fullscreen #timer-fullscreen{height:100vh;max-height:100vh}
+
         /* ===== 健身紀錄分頁（2026-12-29：把「健身紀錄」空間內容加進側邊欄） =====
            外層卡片透明，裡面各區塊用與其他分頁相同的 surface 卡片；
            標題列仍在捲動區外鎖死，只有 #app-scroll 捲。內容上緣貼齊
@@ -1195,6 +1226,12 @@
             .gr-tile-num{font-size:1rem}
         }
     </style>
+    <script>
+        /* 主畫面／描述檔全螢幕偵測：iOS 的 display-mode media query 不一定命中，
+           navigator.standalone 才是可靠訊號；首次繪製前就加上 class，
+           上方 CSS 的 100vh 全高規則才來得及在開場就生效（見黑邊移除註解）。 */
+        if (window.navigator.standalone) document.documentElement.classList.add('ios-standalone');
+    </script>
 </head>
 <body>
     <audio id="alarm-sound" src="music.mp3" preload="auto"></audio>
